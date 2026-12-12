@@ -111,8 +111,8 @@
                     <button type="button" data-tab="workout" class="tab-btn px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold bg-emerald-500 text-gray-950 cursor-pointer whitespace-nowrap">
                         Latihan
                     </button>
-                    <button type="button" data-tab="" class="tab-btn px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-gray-400 hover:text-white cursor-pointer whitespace-nowrap">
-                        
+                    <button type="button" data-tab="cardio" class="tab-btn px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-gray-400 hover:text-white cursor-pointer whitespace-nowrap">
+                        Cardio
                     </button>
                     <button type="button" data-tab="metrics" class="tab-btn px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-gray-400 hover:text-white cursor-pointer whitespace-nowrap">
                         Berat Badan
@@ -146,8 +146,8 @@
                     <p id="stat-volume" class="text-2xl font-extrabold text-emerald-400 mt-1">0 kg</p>
                 </div>
                 <div class="card-dark p-4">
-                    <p class="text-xs text-gray-400">Jarak & Kalori </p>
-                    <p id="stat-" class="text-xl font-extrabold text-sky-400 mt-1">0 km • 0 kcal</p>
+                    <p class="text-xs text-gray-400">Jarak & Kalori Cardio</p>
+                    <p id="stat-cardio" class="text-xl font-extrabold text-sky-400 mt-1">0 km • 0 kcal</p>
                 </div>
                 <div class="card-dark p-4">
                     <p class="text-xs text-gray-400">Total Set Beban</p>
@@ -270,9 +270,9 @@
 
                         <div class="grid grid-cols-3 gap-2.5">
                             <div>
-    <label class="block text-xs text-gray-400 mb-1">Jarak (km)</label>
-    <input type="number" id="cardio-distance" min="0" step="0.01" placeholder="5.0" class="input-dark" required>
-</div>
+                                <label class="block text-xs text-gray-400 mb-1">Jarak (km)</label>
+                                <input type="number" id="cardio-distance" min="0" step="0.01" placeholder="5.0" class="input-dark" required>
+                            </div>
                             <div>
                                 <label class="block text-xs text-gray-400 mb-1">Durasi (mnt)</label>
                                 <input type="number" id="cardio-duration" min="1" step="1" placeholder="30" class="input-dark" required>
@@ -425,7 +425,7 @@
 
     <script>
         const SUPABASE_URL = 'https://suhyyecxsoiouidbgywh.supabase.co';
-        const SUPABASE_ANON_KEY = 'sb_publishable_sNBs945U0Gik3oeHFTQ0fQ_kENpCOOy';
+        const SUPABASE_ANON_KEY = 'ISI_ANON_KEY_KAMU_DI_SINI';
         const EMAIL_DOMAIN = '@ironpulsegym.com';
 
         const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -483,10 +483,10 @@
 
             let speed = parseFloat(cSpeed.value);
             if (document.activeElement !== cSpeed && dist > 0 && mins > 0) {
-                speed = Number(((dist / mins) * 60).toFixed(1));
+                speed = Number(((dist / mins) * 60).toFixed(2));
                 cSpeed.value = speed;
             } else if (!speed && dist > 0 && mins > 0) {
-                speed = Number(((dist / mins) * 60).toFixed(1));
+                speed = Number(((dist / mins) * 60).toFixed(2));
             }
 
             if (forceCalories) {
@@ -843,7 +843,7 @@
             const mins = Math.max(1, Math.round(Number(cDuration.value) || 0));
             const speed = cSpeed.value
                 ? Number(cSpeed.value)
-                : (dist > 0 ? Number(((dist / mins) * 60).toFixed(2)) : 0);
+                : (dist > 0 ? Number(((dist / mins) * 60).toFixed(1)) : 0);
 
             let calories = Number(cCalories.value);
             if (!cCalories.value.trim() || Number.isNaN(calories)) {
