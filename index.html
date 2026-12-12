@@ -311,13 +311,13 @@
             }
         }
     } else {
-        const { error } = await db.auth.signInWithPassword({ email, password });
-        if (error) {
-            showAuthAlert('Username atau password salah: ' + error.message);
-        } else {
-            checkUserSession();
-        }
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        showAuthAlert('Username ini sudah terdaftar. Silakan klik "Masuk di sini" atau pakai username lain!');
+    } else {
+        showAuthAlert(`Akun "${rawUsername}" berhasil dibuat! Silakan masuk.`, false);
+        if (data.session) checkUserSession();
     }
+}
 
     btn.disabled = false;
     btn.innerText = isRegisterMode ? 'Daftar Akun Baru' : 'Masuk (Login)';
