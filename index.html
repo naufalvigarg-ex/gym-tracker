@@ -291,7 +291,7 @@
         document.getElementById('auth-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const rawUsername = document.getElementById('auth-username').value.trim().toLowerCase();
-    const email = `${rawUsername}@gym.local`;
+    const email = `${rawUsername}@ironpulsegym.com`;
     const password = document.getElementById('auth-password').value;
     const btn = document.getElementById('auth-submit-btn');
     btn.disabled = true;
@@ -328,7 +328,7 @@
             const { data: { session } } = await db.auth.getSession();
             if (session && session.user) {
                 currentUser = session.user;
-                const displayUsername = currentUser.email.replace('@gym.local', '');
+                const displayUsername = currentUser.email.replace('@ironpulsegym.com', '');
                 document.getElementById('user-email-label').innerText = `@${displayUsername}`;
                 document.getElementById('auth-screen').classList.add('hidden');
                 document.getElementById('app-screen').classList.remove('hidden');
