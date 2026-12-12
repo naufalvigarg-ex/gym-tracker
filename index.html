@@ -4,14 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0b0f17">
-    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="IronPulse">
     <title>IronPulse Gym Tracker</title>
 
-    <link id="pwa-manifest-link" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22IronPulse%20Gym%20Tracker%22%2C%22short_name%22%3A%22IronPulse%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b0f17%22%2C%22theme_color%22%3A%22%230b0f17%22%7D">
-    <link id="pwa-apple-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%2310b981'/%3E%3Ctext x='90' y='112' text-anchor='middle' font-size='72' font-weight='900' fill='%23030712' font-family='sans-serif'%3EIP%3C/text%3E%3C/svg%3E">
-
+    <link id="pwa-manifest-link" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22IronPulse%20Gym%20Tracker%22%2C%22short_name%22%3A%22IronPulse%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b0f17%22%2C%22theme_color%22%3A%22%230b0f17%22%7D">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
@@ -27,7 +25,7 @@
             border: 1px solid #243044;
             color: #f3f4f6;
             border-radius: 0.5rem;
-            padding: 0.45rem 0.65rem;
+            padding: 0.5rem 0.7rem;
             font-size: 0.85rem;
             outline: none;
             transition: border-color 0.15s ease;
@@ -116,7 +114,7 @@
     <div id="app-screen" class="hidden min-h-screen flex flex-col">
         <!-- Minimal Header -->
         <header class="sticky top-0 z-20 bg-[#0b0f17]/95 backdrop-blur border-b border-[#1b2434]">
-            <div class="max-w-5xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="max-w-4xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
                     <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-extrabold text-xs tracking-wider shrink-0">
                         IP
@@ -125,6 +123,13 @@
                 </div>
 
                 <div class="flex items-center gap-1.5 shrink-0">
+                    <button
+                        type="button"
+                        id="open-log-modal-btn"
+                        class="text-xs px-3 py-1 rounded-md bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold transition cursor-pointer"
+                    >
+                        + Catat
+                    </button>
                     <button
                         type="button"
                         id="pwa-install-btn"
@@ -143,7 +148,7 @@
             </div>
 
             <!-- Compact Tab Bar -->
-            <div class="max-w-5xl mx-auto px-3.5 pb-2">
+            <div class="max-w-4xl mx-auto px-3.5 pb-2">
                 <nav class="flex items-center gap-1 bg-[#111622] p-1 rounded-lg border border-[#1b2434] overflow-x-auto no-scrollbar">
                     <button type="button" data-tab="workout" class="tab-btn flex-1 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-emerald-500 text-gray-950 cursor-pointer whitespace-nowrap">
                         Latihan
@@ -161,262 +166,90 @@
             </div>
         </header>
 
-        <main class="flex-1 max-w-5xl w-full mx-auto px-3.5 py-4 space-y-4">
+        <main class="flex-1 max-w-4xl w-full mx-auto px-3.5 py-4 space-y-4">
             <div id="app-banner" class="hidden px-3.5 py-2.5 rounded-lg text-xs border"></div>
 
             <!-- Compact 3-Card Summary -->
-            <section class="grid grid-cols-3 gap-2.5 sm:gap-4">
-                <div class="card-dark p-3 sm:p-4">
+            <section class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
+                <div class="card-dark p-3">
                     <p class="text-[11px] text-gray-400">Volume Beban</p>
-                    <p id="stat-volume" class="text-sm sm:text-xl font-extrabold text-emerald-400 mt-0.5 truncate">0 kg</p>
+                    <p id="stat-volume" class="text-sm sm:text-lg font-extrabold text-emerald-400 mt-0.5 truncate">0 kg</p>
                     <p id="stat-sessions" class="text-[10px] text-gray-500 mt-0.5">0 sesi</p>
                 </div>
-                <div class="card-dark p-3 sm:p-4">
+                <div class="card-dark p-3">
                     <p class="text-[11px] text-gray-400">Cardio</p>
-                    <p id="stat-cardio-kcal" class="text-sm sm:text-xl font-extrabold text-sky-400 mt-0.5 truncate">0 kcal</p>
+                    <p id="stat-cardio-kcal" class="text-sm sm:text-lg font-extrabold text-sky-400 mt-0.5 truncate">0 kcal</p>
                     <p id="stat-cardio-km" class="text-[10px] text-gray-500 mt-0.5">0 km</p>
                 </div>
-                <div class="card-dark p-3 sm:p-4">
+                <div class="card-dark p-3">
                     <p class="text-[11px] text-gray-400">Berat Badan</p>
-                    <p id="stat-weight" class="text-sm sm:text-xl font-extrabold text-amber-400 mt-0.5 truncate">- kg</p>
+                    <p id="stat-weight" class="text-sm sm:text-lg font-extrabold text-amber-400 mt-0.5 truncate">- kg</p>
                     <p id="stat-tdee" class="text-[10px] text-gray-500 mt-0.5">- kcal/hari</p>
                 </div>
             </section>
 
             <!-- TAB 1: WORKOUT -->
             <section id="tab-workout" class="tab-panel space-y-4">
-                <!-- Chart First so it's immediately visible -->
                 <div class="card-dark p-3.5 sm:p-4">
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-xs font-bold text-white">Grafik Volume Latihan (kg)</span>
                         <span id="workout-sets-mini" class="text-[11px] text-gray-400">0 set</span>
                     </div>
-                    <div class="h-40 sm:h-52">
+                    <div class="h-44 sm:h-56">
                         <canvas id="workout-chart"></canvas>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                    <div class="lg:col-span-5 card-dark p-3.5 sm:p-4 h-fit">
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-3">+ Catat Latihan</h2>
-                        <form id="workout-form" class="space-y-2.5">
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label class="block text-[11px] text-gray-400 mb-1">Tanggal</label>
-                                    <input type="date" id="workout-date" class="input-dark" required>
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] text-gray-400 mb-1">Otot</label>
-                                    <select id="workout-muscle" class="input-dark" required>
-                                        <option value="Chest (Dada)">Chest (Dada)</option>
-                                        <option value="Back (Punggung)">Back (Punggung)</option>
-                                        <option value="Legs (Kaki)">Legs (Kaki)</option>
-                                        <option value="Shoulders (Bahu)">Shoulders (Bahu)</option>
-                                        <option value="Arms (Lengan)">Arms (Lengan)</option>
-                                        <option value="Core / Abs">Core / Abs</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div>
-                                <label class="block text-[11px] text-gray-400 mb-1">Gerakan</label>
-                                <input type="text" id="workout-exercise" placeholder="Contoh: Bench Press" class="input-dark" required>
-                            </div>
-                            <div class="grid grid-cols-3 gap-2">
-                                <div>
-                                    <label class="block text-[11px] text-gray-400 mb-1">Set</label>
-                                    <input type="number" id="workout-sets" min="1" value="3" class="input-dark" required>
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] text-gray-400 mb-1">Reps</label>
-                                    <input type="number" id="workout-reps" min="1" value="10" class="input-dark" required>
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] text-gray-400 mb-1">Beban (kg)</label>
-                                    <input type="number" id="workout-weight" min="0" step="0.5" value="20" class="input-dark" required>
-                                </div>
-                            </div>
-                            <div>
-                                <input type="text" id="workout-notes" placeholder="Catatan (opsional)..." class="input-dark">
-                            </div>
-                            <button
-                                type="submit"
-                                id="workout-submit-btn"
-                                class="w-full bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-gray-950 font-bold py-2 rounded-lg text-xs sm:text-sm transition cursor-pointer"
-                            >
-                                Simpan Latihan
-                            </button>
-                        </form>
+                <div class="card-dark p-3.5 sm:p-4">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-gray-300">Riwayat Latihan</h2>
+                        <input type="text" id="workout-search" placeholder="Cari..." class="input-dark w-36 sm:w-48">
                     </div>
-
-                    <div class="lg:col-span-7 card-dark p-3.5 sm:p-4">
-                        <div class="flex items-center justify-between gap-2 mb-3">
-                            <h2 class="text-xs font-bold uppercase tracking-wider text-gray-300">Riwayat</h2>
-                            <input
-                                type="text"
-                                id="workout-search"
-                                placeholder="Cari..."
-                                class="input-dark w-36 sm:w-48"
-                            >
-                        </div>
-                        <div id="workout-list" class="divide-y divide-[#182030]">
-                            <p class="py-5 text-center text-xs text-gray-500">Memuat data...</p>
-                        </div>
+                    <div id="workout-list" class="divide-y divide-[#182030]">
+                        <p class="py-5 text-center text-xs text-gray-500">Memuat data...</p>
                     </div>
                 </div>
             </section>
 
             <!-- TAB 2: CARDIO -->
             <section id="tab-cardio" class="tab-panel hidden space-y-4">
-                <!-- Chart First -->
                 <div class="card-dark p-3.5 sm:p-4">
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-xs font-bold text-white">Grafik Cardio (km & kcal)</span>
                         <span id="cardio-weight-info" class="text-[11px] text-gray-400">BB: 65 kg</span>
                     </div>
-                    <div class="h-40 sm:h-52">
+                    <div class="h-44 sm:h-56">
                         <canvas id="cardio-chart"></canvas>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                    <div class="lg:col-span-5 card-dark p-3.5 sm:p-4 h-fit">
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400 mb-3">+ Catat Cardio</h2>
-                        <form id="cardio-form" class="space-y-2.5">
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label class="block text-[11px] text-gray-400 mb-1">Tanggal</label>
-                                    <input type="date" id="cardio-date" class="input-dark" required>
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] text-gray-400 mb-1">Jenis</label>
-                                    <select id="cardio-activity" class="input-dark" required>
-                                        <option value="Lari / Treadmill">Lari / Treadmill</option>
-                                        <option value="Jalan Cepat / Incline">Jalan Cepat / Incline</option>
-                                        <option value="Sepeda / Static Bike">Sepeda / Static Bike</option>
-                                        <option value="Elliptical">Elliptical</option>
-                                        <option value="Rowing / Erg">Rowing / Erg</option>
-                                        <option value="HIIT / Circuit">HIIT / Circuit</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-3 gap-2">
-                                <div>
-                                    <label class="block text-[11px] text-gray-400 mb-1">Jarak (km)</label>
-                                    <input type="number" id="cardio-distance" min="0" step="0.01" placeholder="1.54" class="input-dark" required>
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] text-gray-400 mb-1">Durasi (mnt)</label>
-                                    <input type="number" id="cardio-duration" min="1" step="1" placeholder="47" class="input-dark" required>
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] text-gray-400 mb-1">Speed (km/h)</label>
-                                    <input type="number" id="cardio-speed" min="0" step="0.01" placeholder="Auto" class="input-dark">
-                                </div>
-                            </div>
-
-                            <div>
-                                <div class="flex items-center justify-between mb-1">
-                                    <label class="text-[11px] text-gray-400">Kalori Terbuang (kcal)</label>
-                                    <button type="button" id="cardio-recalc-btn" class="text-[11px] text-sky-400 cursor-pointer">
-                                        Auto
-                                    </button>
-                                </div>
-                                <input type="number" id="cardio-calories" min="0" step="1" placeholder="Otomatis" class="input-dark font-bold text-sky-300" required>
-                            </div>
-
-                            <div>
-                                <input type="text" id="cardio-notes" placeholder="Catatan (opsional)..." class="input-dark">
-                            </div>
-
-                            <button
-                                type="submit"
-                                id="cardio-submit-btn"
-                                class="w-full bg-sky-400 hover:bg-sky-300 disabled:opacity-60 text-gray-950 font-bold py-2 rounded-lg text-xs sm:text-sm transition cursor-pointer"
-                            >
-                                Simpan Cardio
-                            </button>
-                        </form>
+                <div class="card-dark p-3.5 sm:p-4">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-gray-300">Riwayat Cardio</h2>
+                        <input type="text" id="cardio-search" placeholder="Cari..." class="input-dark w-36 sm:w-48">
                     </div>
-
-                    <div class="lg:col-span-7 card-dark p-3.5 sm:p-4">
-                        <div class="flex items-center justify-between gap-2 mb-3">
-                            <h2 class="text-xs font-bold uppercase tracking-wider text-gray-300">Riwayat Cardio</h2>
-                            <input
-                                type="text"
-                                id="cardio-search"
-                                placeholder="Cari..."
-                                class="input-dark w-36 sm:w-48"
-                            >
-                        </div>
-                        <div id="cardio-list" class="divide-y divide-[#182030]">
-                            <p class="py-5 text-center text-xs text-gray-500">Belum ada catatan cardio.</p>
-                        </div>
+                    <div id="cardio-list" class="divide-y divide-[#182030]">
+                        <p class="py-5 text-center text-xs text-gray-500">Belum ada catatan cardio.</p>
                     </div>
                 </div>
             </section>
 
             <!-- TAB 3: BODY METRICS -->
             <section id="tab-metrics" class="tab-panel hidden space-y-4">
-                <!-- Chart First -->
                 <div class="card-dark p-3.5 sm:p-4">
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-xs font-bold text-white">Grafik Berat Badan (kg)</span>
                         <span class="text-[11px] text-amber-400">Tren</span>
                     </div>
-                    <div class="h-40 sm:h-52">
+                    <div class="h-44 sm:h-56">
                         <canvas id="metrics-chart"></canvas>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                    <div class="lg:col-span-5 card-dark p-3.5 sm:p-4 h-fit">
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-3">+ Catat Berat Badan</h2>
-                        <form id="metric-form" class="space-y-2.5">
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label class="block text-[11px] text-gray-400 mb-1">Tanggal</label>
-                                    <input type="date" id="metric-date" class="input-dark" required>
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] text-gray-400 mb-1">Berat (kg)</label>
-                                    <input type="number" id="metric-weight" step="0.1" min="20" max="300" placeholder="65.5" class="input-dark" required>
-                                </div>
-                            </div>
-
-                            <div>
-                                <label class="block text-[11px] text-gray-400 mb-1">Aktivitas</label>
-                                <select id="metric-activity" class="input-dark">
-                                    <option value="sedentary">Jarang Olahraga (x1.2)</option>
-                                    <option value="light">Ringan 1-3x/mgg (x1.375)</option>
-                                    <option value="moderate" selected>Rutin 3-5x/mgg (x1.55)</option>
-                                    <option value="active">Sangat Aktif 6-7x/mgg (x1.725)</option>
-                                </select>
-                            </div>
-
-                            <div class="rounded-lg bg-[#151c29] border border-[#243044] px-3 py-2 flex items-center justify-between text-xs">
-                                <span id="metric-goal-hint" class="text-[11px] text-gray-400">Cut: - • Bulk: -</span>
-                                <span id="metric-calorie-preview" class="font-bold text-amber-400">- kcal/hari</span>
-                            </div>
-
-                            <div>
-                                <input type="text" id="metric-notes" placeholder="Catatan (opsional)..." class="input-dark">
-                            </div>
-
-                            <button
-                                type="submit"
-                                class="w-full bg-amber-400 hover:bg-amber-300 text-gray-950 font-bold py-2 rounded-lg text-xs sm:text-sm transition cursor-pointer"
-                            >
-                                Simpan Berat Badan
-                            </button>
-                        </form>
-                    </div>
-
-                    <div class="lg:col-span-7 card-dark p-3.5 sm:p-4">
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-gray-300 mb-3">Riwayat Berat & Kalori</h2>
-                        <div id="metric-list" class="divide-y divide-[#182030]">
-                            <p class="py-5 text-center text-xs text-gray-500">Belum ada catatan berat badan.</p>
-                        </div>
+                <div class="card-dark p-3.5 sm:p-4">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-gray-300 mb-3">Riwayat Berat & Kalori</h2>
+                    <div id="metric-list" class="divide-y divide-[#182030]">
+                        <p class="py-5 text-center text-xs text-gray-500">Belum ada catatan berat badan.</p>
                     </div>
                 </div>
             </section>
@@ -444,6 +277,171 @@
         </main>
     </div>
 
+    <!-- MODAL / POPUP FORM INPUT -->
+    <div id="log-modal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="w-full sm:max-w-md card-dark rounded-b-none sm:rounded-2xl p-4 sm:p-5 max-h-[90vh] overflow-y-auto space-y-3.5">
+            <div class="flex items-center justify-between border-b border-[#1b2434] pb-2.5">
+                <div class="flex items-center gap-1 bg-[#151c29] p-1 rounded-lg border border-[#243044]">
+                    <button type="button" data-modal-mode="workout" class="modal-mode-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500 text-gray-950 cursor-pointer">
+                        Latihan
+                    </button>
+                    <button type="button" data-modal-mode="cardio" class="modal-mode-btn px-2.5 py-1 rounded-md text-xs font-semibold text-gray-400 hover:text-white cursor-pointer">
+                        Cardio
+                    </button>
+                    <button type="button" data-modal-mode="metrics" class="modal-mode-btn px-2.5 py-1 rounded-md text-xs font-semibold text-gray-400 hover:text-white cursor-pointer">
+                        Berat
+                    </button>
+                </div>
+                <button
+                    type="button"
+                    id="close-log-modal-btn"
+                    class="text-xs px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/10 text-gray-300 cursor-pointer"
+                >
+                    Tutup
+                </button>
+            </div>
+
+            <!-- Modal Form 1: Workout -->
+            <form id="workout-form" class="modal-form space-y-2.5">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[11px] text-gray-400 mb-1">Tanggal</label>
+                        <input type="date" id="workout-date" class="input-dark" required>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-gray-400 mb-1">Otot</label>
+                        <select id="workout-muscle" class="input-dark" required>
+                            <option value="Chest (Dada)">Chest (Dada)</option>
+                            <option value="Back (Punggung)">Back (Punggung)</option>
+                            <option value="Legs (Kaki)">Legs (Kaki)</option>
+                            <option value="Shoulders (Bahu)">Shoulders (Bahu)</option>
+                            <option value="Arms (Lengan)">Arms (Lengan)</option>
+                            <option value="Core / Abs">Core / Abs</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] text-gray-400 mb-1">Gerakan</label>
+                    <input type="text" id="workout-exercise" placeholder="Contoh: Bench Press" class="input-dark" required>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-[11px] text-gray-400 mb-1">Set</label>
+                        <input type="number" id="workout-sets" min="1" value="3" class="input-dark" required>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-gray-400 mb-1">Reps</label>
+                        <input type="number" id="workout-reps" min="1" value="10" class="input-dark" required>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-gray-400 mb-1">Beban (kg)</label>
+                        <input type="number" id="workout-weight" min="0" step="0.5" value="20" class="input-dark" required>
+                    </div>
+                </div>
+                <div>
+                    <input type="text" id="workout-notes" placeholder="Catatan (opsional)..." class="input-dark">
+                </div>
+                <button
+                    type="submit"
+                    id="workout-submit-btn"
+                    class="w-full bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-gray-950 font-bold py-2.5 rounded-lg text-xs sm:text-sm transition cursor-pointer"
+                >
+                    Simpan Latihan
+                </button>
+            </form>
+
+            <!-- Modal Form 2: Cardio -->
+            <form id="cardio-form" class="modal-form hidden space-y-2.5">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[11px] text-gray-400 mb-1">Tanggal</label>
+                        <input type="date" id="cardio-date" class="input-dark" required>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-gray-400 mb-1">Jenis</label>
+                        <select id="cardio-activity" class="input-dark" required>
+                            <option value="Lari / Treadmill">Lari / Treadmill</option>
+                            <option value="Jalan Cepat / Incline">Jalan Cepat / Incline</option>
+                            <option value="Sepeda / Static Bike">Sepeda / Static Bike</option>
+                            <option value="Elliptical">Elliptical</option>
+                            <option value="Rowing / Erg">Rowing / Erg</option>
+                            <option value="HIIT / Circuit">HIIT / Circuit</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-[11px] text-gray-400 mb-1">Jarak (km)</label>
+                        <input type="number" id="cardio-distance" min="0" step="0.01" placeholder="1.54" class="input-dark" required>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-gray-400 mb-1">Durasi (mnt)</label>
+                        <input type="number" id="cardio-duration" min="1" step="1" placeholder="47" class="input-dark" required>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-gray-400 mb-1">Speed (km/h)</label>
+                        <input type="number" id="cardio-speed" min="0" step="0.01" placeholder="Auto" class="input-dark">
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-[11px] text-gray-400">Kalori Terbuang (kcal)</label>
+                        <button type="button" id="cardio-recalc-btn" class="text-[11px] text-sky-400 cursor-pointer">
+                            Auto
+                        </button>
+                    </div>
+                    <input type="number" id="cardio-calories" min="0" step="1" placeholder="Otomatis" class="input-dark font-bold text-sky-300" required>
+                </div>
+                <div>
+                    <input type="text" id="cardio-notes" placeholder="Catatan (opsional)..." class="input-dark">
+                </div>
+                <button
+                    type="submit"
+                    id="cardio-submit-btn"
+                    class="w-full bg-sky-400 hover:bg-sky-300 disabled:opacity-60 text-gray-950 font-bold py-2.5 rounded-lg text-xs sm:text-sm transition cursor-pointer"
+                >
+                    Simpan Cardio
+                </button>
+            </form>
+
+            <!-- Modal Form 3: Body Metrics -->
+            <form id="metric-form" class="modal-form hidden space-y-2.5">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[11px] text-gray-400 mb-1">Tanggal</label>
+                        <input type="date" id="metric-date" class="input-dark" required>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-gray-400 mb-1">Berat (kg)</label>
+                        <input type="number" id="metric-weight" step="0.1" min="20" max="300" placeholder="65.5" class="input-dark" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] text-gray-400 mb-1">Aktivitas</label>
+                    <select id="metric-activity" class="input-dark">
+                        <option value="sedentary">Jarang Olahraga (x1.2)</option>
+                        <option value="light">Ringan 1-3x/mgg (x1.375)</option>
+                        <option value="moderate" selected>Rutin 3-5x/mgg (x1.55)</option>
+                        <option value="active">Sangat Aktif 6-7x/mgg (x1.725)</option>
+                    </select>
+                </div>
+                <div class="rounded-lg bg-[#151c29] border border-[#243044] px-3 py-2 flex items-center justify-between text-xs">
+                    <span id="metric-goal-hint" class="text-[11px] text-gray-400">Cut: - • Bulk: -</span>
+                    <span id="metric-calorie-preview" class="font-bold text-amber-400">- kcal/hari</span>
+                </div>
+                <div>
+                    <input type="text" id="metric-notes" placeholder="Catatan (opsional)..." class="input-dark">
+                </div>
+                <button
+                    type="submit"
+                    class="w-full bg-amber-400 hover:bg-amber-300 text-gray-950 font-bold py-2.5 rounded-lg text-xs sm:text-sm transition cursor-pointer"
+                >
+                    Simpan Berat Badan
+                </button>
+            </form>
+        </div>
+    </div>
+
     <script>
         const SUPABASE_URL = 'https://suhyyecxsoiouidbgywh.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_sNBs945U0Gik3oeHFTQ0fQ_kENpCOOy';
@@ -452,6 +450,7 @@
         const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         let currentUser = null;
+        let activeTab = 'workout';
         let isRegisterMode = false;
         let workoutsCache = [];
         let cardioCache = [];
@@ -464,25 +463,44 @@
         let metricsChartInstance = null;
         let deferredInstallPrompt = null;
 
+        // Modal controls
+        const logModal = document.getElementById('log-modal');
+        const openLogModalBtn = document.getElementById('open-log-modal-btn');
+        const closeLogModalBtn = document.getElementById('close-log-modal-btn');
+
+        function setModalMode(mode) {
+            const validMode = ['workout', 'cardio', 'metrics'].includes(mode) ? mode : 'workout';
+            document.querySelectorAll('.modal-mode-btn').forEach((btn) => {
+                const active = btn.dataset.modalMode === validMode;
+                btn.classList.toggle('bg-emerald-500', active);
+                btn.classList.toggle('text-gray-950', active);
+                btn.classList.toggle('text-gray-400', !active);
+            });
+            document.getElementById('workout-form').classList.toggle('hidden', validMode !== 'workout');
+            document.getElementById('cardio-form').classList.toggle('hidden', validMode !== 'cardio');
+            document.getElementById('metric-form').classList.toggle('hidden', validMode !== 'metrics');
+        }
+
+        function openLogModal(mode = activeTab) {
+            setTodayDates();
+            setModalMode(mode);
+            logModal.classList.remove('hidden');
+        }
+
+        function closeLogModal() {
+            logModal.classList.add('hidden');
+        }
+
+        openLogModalBtn.addEventListener('click', () => openLogModal(activeTab));
+        closeLogModalBtn.addEventListener('click', closeLogModal);
+        logModal.addEventListener('click', (e) => {
+            if (e.target === logModal) closeLogModal();
+        });
+        document.querySelectorAll('.modal-mode-btn').forEach((btn) => {
+            btn.addEventListener('click', () => setModalMode(btn.dataset.modalMode));
+        });
+
         function setupPwa() {
-            const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#10b981"/><text x="96" y="118" text-anchor="middle" font-size="76" font-weight="900" fill="#030712" font-family="sans-serif">IP</text></svg>`;
-            const iconDataUrl = 'data:image/svg+xml,' + encodeURIComponent(iconSvg);
-
-            const manifestObj = {
-                name: 'IronPulse Gym Tracker',
-                short_name: 'IronPulse',
-                start_url: '.',
-                scope: '.',
-                display: 'standalone',
-                background_color: '#0b0f17',
-                theme_color: '#0b0f17',
-                icons: [{ src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' }]
-            };
-
-            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-            const manifestLink = document.getElementById('pwa-manifest-link');
-            if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
-
             const installBtn = document.getElementById('pwa-install-btn');
             window.addEventListener('beforeinstallprompt', (e) => {
                 e.preventDefault();
@@ -508,7 +526,7 @@
 
             if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
                 const swCode = `
-                    const CACHE_NAME = 'ironpulse-v1';
+                    const CACHE_NAME = 'ironpulse-v2';
                     self.addEventListener('install', () => self.skipWaiting());
                     self.addEventListener('activate', (event) => {
                         event.waitUntil(
@@ -744,6 +762,7 @@
         document.querySelectorAll('.tab-btn').forEach((btn) => {
             btn.addEventListener('click', () => {
                 const target = btn.dataset.tab;
+                activeTab = target;
                 document.querySelectorAll('.tab-btn').forEach((b) => {
                     b.classList.remove('bg-emerald-500', 'text-gray-950');
                     b.classList.add('text-gray-400');
@@ -778,9 +797,8 @@
             routinesCache = routinesRes.data || [];
 
             const refKg = getReferenceBodyWeightKg();
-            document.getElementById('cardio-weight-info').textContent = metricsCache.length > 0
-                ? `BB: ${refKg} kg`
-                : `BB default: ${refKg} kg`;
+            const cInfo = document.getElementById('cardio-weight-info');
+            if (cInfo) cInfo.textContent = metricsCache.length > 0 ? `BB: ${refKg} kg` : `BB default: ${refKg} kg`;
 
             syncCardioCalculations(false);
             updateStats();
@@ -895,44 +913,38 @@
         }
 
         function updateStats() {
-    const sessionDates = new Set([
-        ...workoutsCache.map((w) => w.date),
-        ...cardioCache.map((c) => c.date)
-    ]);
-    const totalVolume = workoutsCache.reduce(
-        (acc, w) => acc + (Number(w.sets) * Number(w.reps) * Number(w.weight)),
-        0
-    );
-    const totalSets = workoutsCache.reduce((acc, w) => acc + Number(w.sets || 0), 0);
-    const totalCardioKm = cardioCache.reduce((acc, c) => acc + Number(c.distance_km || 0), 0);
-    const totalCalories = cardioCache.reduce((acc, c) => acc + Number(c.calories || 0), 0);
+            const sessionDates = new Set([...workoutsCache.map((w) => w.date), ...cardioCache.map((c) => c.date)]);
+            const totalVolume = workoutsCache.reduce((acc, w) => acc + (Number(w.sets) * Number(w.reps) * Number(w.weight)), 0);
+            const totalSets = workoutsCache.reduce((acc, w) => acc + Number(w.sets || 0), 0);
+            const totalCardioKm = cardioCache.reduce((acc, c) => acc + Number(c.distance_km || 0), 0);
+            const totalCalories = cardioCache.reduce((acc, c) => acc + Number(c.calories || 0), 0);
 
-    const elVolume = document.getElementById('stat-volume');
-    const elSessions = document.getElementById('stat-sessions');
-    const elSetsMini = document.getElementById('workout-sets-mini');
-    const elCardioKcal = document.getElementById('stat-cardio-kcal');
-    const elCardioKm = document.getElementById('stat-cardio-km');
-    const elWeight = document.getElementById('stat-weight');
-    const elTdee = document.getElementById('stat-tdee');
+            const elVolume = document.getElementById('stat-volume');
+            const elSessions = document.getElementById('stat-sessions');
+            const elSetsMini = document.getElementById('workout-sets-mini');
+            const elCardioKcal = document.getElementById('stat-cardio-kcal');
+            const elCardioKm = document.getElementById('stat-cardio-km');
+            const elWeight = document.getElementById('stat-weight');
+            const elTdee = document.getElementById('stat-tdee');
 
-    if (elVolume) elVolume.textContent = `${totalVolume.toLocaleString('id-ID')} kg`;
-    if (elSessions) elSessions.textContent = `${sessionDates.size} sesi`;
-    if (elSetsMini) elSetsMini.textContent = `${totalSets} set`;
-    if (elCardioKcal) elCardioKcal.textContent = `${totalCalories.toLocaleString('id-ID')} kcal`;
-    if (elCardioKm) elCardioKm.textContent = `${Number(totalCardioKm.toFixed(2)).toLocaleString('id-ID')} km`;
+            if (elVolume) elVolume.textContent = `${totalVolume.toLocaleString('id-ID')} kg`;
+            if (elSessions) elSessions.textContent = `${sessionDates.size} sesi`;
+            if (elSetsMini) elSetsMini.textContent = `${totalSets} set`;
+            if (elCardioKcal) elCardioKcal.textContent = `${totalCalories.toLocaleString('id-ID')} kcal`;
+            if (elCardioKm) elCardioKm.textContent = `${Number(totalCardioKm.toFixed(2)).toLocaleString('id-ID')} km`;
 
-    if (metricsCache.length > 0) {
-        const latest = metricsCache[0];
-        const tdee = Number(latest.daily_calories) > 0
-            ? Number(latest.daily_calories)
-            : estimateDailyCalories(latest.weight, latest.activity_level || 'moderate');
-        if (elWeight) elWeight.textContent = `${latest.weight} kg`;
-        if (elTdee) elTdee.textContent = `${tdee.toLocaleString('id-ID')} kcal/hari`;
-    } else {
-        if (elWeight) elWeight.textContent = '- kg';
-        if (elTdee) elTdee.textContent = '- kcal/hari';
-    }
-}
+            if (metricsCache.length > 0) {
+                const latest = metricsCache[0];
+                const tdee = Number(latest.daily_calories) > 0
+                    ? Number(latest.daily_calories)
+                    : estimateDailyCalories(latest.weight, latest.activity_level || 'moderate');
+                if (elWeight) elWeight.textContent = `${latest.weight} kg`;
+                if (elTdee) elTdee.textContent = `${tdee.toLocaleString('id-ID')} kcal/hari`;
+            } else {
+                if (elWeight) elWeight.textContent = '- kg';
+                if (elTdee) elTdee.textContent = '- kcal/hari';
+            }
+        }
 
         function renderWorkouts() {
             const container = document.getElementById('workout-list');
@@ -996,6 +1008,7 @@
 
             document.getElementById('workout-exercise').value = '';
             document.getElementById('workout-notes').value = '';
+            closeLogModal();
             showAppBanner('Latihan tersimpan!', false);
             await loadData();
         });
@@ -1076,6 +1089,7 @@
             cCalories.value = '';
             document.getElementById('cardio-notes').value = '';
             calorieManuallyEdited = false;
+            closeLogModal();
             showAppBanner(`Cardio tersimpan (${payload.calories} kcal)!`, false);
             await loadData();
         });
@@ -1130,6 +1144,7 @@
             mWeightInput.value = '';
             document.getElementById('metric-notes').value = '';
             updateMetricCaloriePreview();
+            closeLogModal();
             showAppBanner(`Tersimpan (${dailyCaloriesVal.toLocaleString('id-ID')} kcal/hari)!`, false);
             await loadData();
         });
