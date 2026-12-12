@@ -895,31 +895,44 @@
         }
 
         function updateStats() {
-            const sessionDates = new Set([...workoutsCache.map((w) => w.date), ...cardioCache.map((c) => c.date)]);
-            const totalVolume = workoutsCache.reduce((acc, w) => acc + (Number(w.sets) * Number(w.reps) * Number(w.weight)), 0);
-            const totalSets = workoutsCache.reduce((acc, w) => acc + Number(w.sets || 0), 0);
-            const totalCardioKm = cardioCache.reduce((acc, c) => acc + Number(c.distance_km || 0), 0);
-            const totalCalories = cardioCache.reduce((acc, c) => acc + Number(c.calories || 0), 0);
+    const sessionDates = new Set([
+        ...workoutsCache.map((w) => w.date),
+        ...cardioCache.map((c) => c.date)
+    ]);
+    const totalVolume = workoutsCache.reduce(
+        (acc, w) => acc + (Number(w.sets) * Number(w.reps) * Number(w.weight)),
+        0
+    );
+    const totalSets = workoutsCache.reduce((acc, w) => acc + Number(w.sets || 0), 0);
+    const totalCardioKm = cardioCache.reduce((acc, c) => acc + Number(c.distance_km || 0), 0);
+    const totalCalories = cardioCache.reduce((acc, c) => acc + Number(c.calories || 0), 0);
 
-            document.getElementById('stat-volume').textContent = `${totalVolume.toLocaleString('id-ID')} kg`;
-            document.getElementById('stat-sessions').textContent = `${sessionDates.size} sesi`;
-            document.getElementById('stat-sets-mini').textContent = `${totalSets} set`;
+    const elVolume = document.getElementById('stat-volume');
+    const elSessions = document.getElementById('stat-sessions');
+    const elSetsMini = document.getElementById('workout-sets-mini');
+    const elCardioKcal = document.getElementById('stat-cardio-kcal');
+    const elCardioKm = document.getElementById('stat-cardio-km');
+    const elWeight = document.getElementById('stat-weight');
+    const elTdee = document.getElementById('stat-tdee');
 
-            document.getElementById('stat-cardio-kcal').textContent = `${totalCalories.toLocaleString('id-ID')} kcal`;
-            document.getElementById('stat-cardio-km').textContent = `${Number(totalCardioKm.toFixed(2)).toLocaleString('id-ID')} km`;
+    if (elVolume) elVolume.textContent = `${totalVolume.toLocaleString('id-ID')} kg`;
+    if (elSessions) elSessions.textContent = `${sessionDates.size} sesi`;
+    if (elSetsMini) elSetsMini.textContent = `${totalSets} set`;
+    if (elCardioKcal) elCardioKcal.textContent = `${totalCalories.toLocaleString('id-ID')} kcal`;
+    if (elCardioKm) elCardioKm.textContent = `${Number(totalCardioKm.toFixed(2)).toLocaleString('id-ID')} km`;
 
-            if (metricsCache.length > 0) {
-                const latest = metricsCache[0];
-                const tdee = Number(latest.daily_calories) > 0
-                    ? Number(latest.daily_calories)
-                    : estimateDailyCalories(latest.weight, latest.activity_level || 'moderate');
-                document.getElementById('stat-weight').textContent = `${latest.weight} kg`;
-                document.getElementById('stat-tdee').textContent = `${tdee.toLocaleString('id-ID')} kcal/hari`;
-            } else {
-                document.getElementById('stat-weight').textContent = '- kg';
-                document.getElementById('stat-tdee').textContent = '- kcal/hari';
-            }
-        }
+    if (metricsCache.length > 0) {
+        const latest = metricsCache[0];
+        const tdee = Number(latest.daily_calories) > 0
+            ? Number(latest.daily_calories)
+            : estimateDailyCalories(latest.weight, latest.activity_level || 'moderate');
+        if (elWeight) elWeight.textContent = `${latest.weight} kg`;
+        if (elTdee) elTdee.textContent = `${tdee.toLocaleString('id-ID')} kcal/hari`;
+    } else {
+        if (elWeight) elWeight.textContent = '- kg';
+        if (elTdee) elTdee.textContent = '- kcal/hari';
+    }
+}
 
         function renderWorkouts() {
             const container = document.getElementById('workout-list');
