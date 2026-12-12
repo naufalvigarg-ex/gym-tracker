@@ -15,61 +15,65 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     <style>
         body {
-            background-color: #0b0f17;
+            background-color: #090d14;
             background-image:
-                radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.08), transparent 36%),
-                radial-gradient(circle at 88% 8%, rgba(56, 189, 248, 0.06), transparent 34%);
+                radial-gradient(circle at 15% -5%, rgba(16, 185, 129, 0.11), transparent 38%),
+                radial-gradient(circle at 85% 5%, rgba(56, 189, 248, 0.08), transparent 36%),
+                radial-gradient(circle at 50% 100%, rgba(251, 191, 36, 0.04), transparent 45%);
             color: #f3f4f6;
             font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
+        .num-clean {
+            font-variant-numeric: tabular-nums;
+        }
         .input-dark {
             width: 100%;
-            background-color: #151c29;
-            border: 1px solid #243044;
+            background-color: #141b28;
+            border: 1px solid #232f44;
             color: #f3f4f6;
-            border-radius: 0.55rem;
-            padding: 0.5rem 0.7rem;
+            border-radius: 0.6rem;
+            padding: 0.52rem 0.72rem;
             font-size: 0.85rem;
             outline: none;
             transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
         }
         .input-dark:focus {
             border-color: #10b981;
-            background-color: #182131;
-            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+            background-color: #182132;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
         }
         .card-dark {
-            background: linear-gradient(180deg, rgba(19, 26, 40, 0.92) 0%, rgba(14, 19, 30, 0.96) 100%);
-            border: 1px solid #1d2738;
-            border-radius: 0.9rem;
-            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                        border-color 0.22s ease,
-                        box-shadow 0.22s ease;
+            background: linear-gradient(165deg, rgba(20, 27, 42, 0.92) 0%, rgba(12, 17, 27, 0.96) 100%);
+            border: 1px solid rgba(148, 163, 184, 0.11);
+            border-radius: 1rem;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.24s ease,
+                        box-shadow 0.24s ease;
         }
         @media (hover: hover) {
             .card-dark:hover {
-                border-color: rgba(148, 163, 184, 0.22);
-                box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.75);
+                border-color: rgba(148, 163, 184, 0.24);
+                box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.8);
             }
         }
         .history-row {
-            transition: background-color 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), padding-left 0.18s ease;
-            border-radius: 0.5rem;
+            transition: background-color 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+            border-radius: 0.6rem;
         }
         @media (hover: hover) {
             .history-row:hover {
-                background-color: rgba(255, 255, 255, 0.03);
+                background-color: rgba(255, 255, 255, 0.035);
                 transform: translateX(2px);
             }
         }
         .tab-btn {
-            transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+            transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.14s ease;
         }
         .tab-btn:active {
             transform: scale(0.97);
         }
         .tab-panel {
-            animation: tabFadeSlide 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+            animation: tabFadeSlide 0.25s cubic-bezier(0.22, 1, 0.36, 1);
         }
         @keyframes tabFadeSlide {
             from {
@@ -87,7 +91,7 @@
         @keyframes modalPop {
             from {
                 opacity: 0;
-                transform: translateY(12px) scale(0.985);
+                transform: translateY(14px) scale(0.985);
             }
             to {
                 opacity: 1;
@@ -109,11 +113,11 @@
     <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
         <div class="w-full max-w-sm card-dark p-6 shadow-2xl">
             <div class="text-center mb-5">
-                <div class="w-10 h-10 mx-auto mb-2.5 rounded-xl bg-emerald-500 text-gray-950 font-extrabold flex items-center justify-center text-base shadow-lg shadow-emerald-500/20">
+                <div class="w-11 h-11 mx-auto mb-2.5 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 text-gray-950 font-black flex items-center justify-center text-base shadow-lg shadow-emerald-500/20">
                     IP
                 </div>
                 <h1 class="text-xl font-extrabold tracking-wide text-white">IRONPULSE</h1>
-                <p id="auth-subtitle" class="text-[11px] uppercase tracking-wider text-gray-400 mt-1">
+                <p id="auth-subtitle" class="text-[11px] uppercase tracking-widest text-gray-400 mt-1">
                     Masuk ke akun latihanmu
                 </p>
             </div>
@@ -147,7 +151,7 @@
                 <button
                     type="submit"
                     id="auth-submit-btn"
-                    class="w-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] disabled:opacity-60 text-gray-950 font-bold py-2 rounded-lg text-sm transition cursor-pointer shadow-md shadow-emerald-500/15"
+                    class="w-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] disabled:opacity-60 text-gray-950 font-bold py-2.5 rounded-xl text-sm transition cursor-pointer shadow-md shadow-emerald-500/20"
                 >
                     Masuk
                 </button>
@@ -169,7 +173,7 @@
     <!-- MAIN APP SCREEN -->
     <div id="app-screen" class="hidden min-h-screen flex flex-col">
         <!-- Minimal Header -->
-        <header class="sticky top-0 z-20 bg-[#0b0f17]/90 backdrop-blur-md border-b border-[#1b2434]">
+        <header class="sticky top-0 z-20 bg-[#090d14]/88 backdrop-blur-md border-b border-white/[0.07]">
             <div class="max-w-4xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
                     <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 font-extrabold text-xs tracking-wider shrink-0">
@@ -182,21 +186,21 @@
                     <button
                         type="button"
                         id="open-log-modal-btn"
-                        class="text-xs px-3 py-1 rounded-md bg-emerald-500 hover:bg-emerald-400 active:scale-[0.97] text-gray-950 font-bold transition cursor-pointer shadow-sm shadow-emerald-500/20"
+                        class="text-xs px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 active:scale-[0.97] text-gray-950 font-bold transition cursor-pointer shadow-sm shadow-emerald-500/25"
                     >
                         + Catat
                     </button>
                     <button
                         type="button"
                         id="pwa-install-btn"
-                        class="hidden text-xs px-2.5 py-1 rounded-md bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 font-medium transition cursor-pointer"
+                        class="hidden text-xs px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 font-medium transition cursor-pointer"
                     >
                         Install
                     </button>
                     <button
                         type="button"
                         onclick="logout()"
-                        class="text-xs px-2.5 py-1 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 font-medium transition cursor-pointer"
+                        class="text-xs px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-red-500/15 text-gray-300 hover:text-red-300 border border-white/[0.08] hover:border-red-500/25 font-medium transition cursor-pointer"
                     >
                         Keluar
                     </button>
@@ -204,18 +208,18 @@
             </div>
 
             <!-- Compact Tab Bar -->
-            <div class="max-w-4xl mx-auto px-3.5 pb-2">
-                <nav class="flex items-center gap-1 bg-[#111622] p-1 rounded-xl border border-[#1d2738] overflow-x-auto no-scrollbar">
+            <div class="max-w-4xl mx-auto px-3.5 pb-2.5">
+                <nav class="flex items-center gap-1 bg-[#101622] p-1 rounded-xl border border-white/[0.07] overflow-x-auto no-scrollbar">
                     <button type="button" data-tab="workout" class="tab-btn flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-gray-950 shadow-sm shadow-emerald-500/25 cursor-pointer whitespace-nowrap">
                         Latihan
                     </button>
-                    <button type="button" data-tab="cardio" class="tab-btn flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-white hover:bg-white/[0.03] cursor-pointer whitespace-nowrap">
+                    <button type="button" data-tab="cardio" class="tab-btn flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-white hover:bg-white/[0.04] cursor-pointer whitespace-nowrap">
                         Cardio
                     </button>
-                    <button type="button" data-tab="metrics" class="tab-btn flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-white hover:bg-white/[0.03] cursor-pointer whitespace-nowrap">
+                    <button type="button" data-tab="metrics" class="tab-btn flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-white hover:bg-white/[0.04] cursor-pointer whitespace-nowrap">
                         Berat
                     </button>
-                    <button type="button" data-tab="routines" class="tab-btn flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-white hover:bg-white/[0.03] cursor-pointer whitespace-nowrap">
+                    <button type="button" data-tab="routines" class="tab-btn flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-white hover:bg-white/[0.04] cursor-pointer whitespace-nowrap">
                         Program
                     </button>
                 </nav>
@@ -223,36 +227,39 @@
         </header>
 
         <main class="flex-1 max-w-4xl w-full mx-auto px-3.5 py-4 space-y-4">
-            <div id="app-banner" class="hidden px-3.5 py-2.5 rounded-lg text-xs border"></div>
+            <div id="app-banner" class="hidden px-3.5 py-2.5 rounded-xl text-xs border"></div>
 
             <!-- Compact 3-Card Summary -->
             <section class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
-                <div class="card-dark p-3 border-t-2 border-t-emerald-500/60">
+                <div class="card-dark p-3 sm:p-3.5 relative overflow-hidden">
+                    <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-emerald-500/80 to-teal-300/40"></div>
                     <p class="text-[11px] text-gray-400">Volume Beban</p>
-                    <p id="stat-volume" class="text-sm sm:text-lg font-extrabold text-emerald-400 mt-0.5 truncate">0 kg</p>
-                    <p id="stat-sessions" class="text-[10px] text-gray-500 mt-0.5">0 sesi</p>
+                    <p id="stat-volume" class="num-clean text-sm sm:text-lg font-extrabold text-emerald-400 mt-0.5 truncate">0 kg</p>
+                    <p id="stat-sessions" class="num-clean text-[10px] text-gray-500 mt-0.5">0 sesi</p>
                 </div>
-                <div class="card-dark p-3 border-t-2 border-t-sky-400/60">
+                <div class="card-dark p-3 sm:p-3.5 relative overflow-hidden">
+                    <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-sky-400/80 to-cyan-300/40"></div>
                     <p class="text-[11px] text-gray-400">Cardio</p>
-                    <p id="stat-cardio-kcal" class="text-sm sm:text-lg font-extrabold text-sky-400 mt-0.5 truncate">0 kcal</p>
-                    <p id="stat-cardio-km" class="text-[10px] text-gray-500 mt-0.5">0 km</p>
+                    <p id="stat-cardio-kcal" class="num-clean text-sm sm:text-lg font-extrabold text-sky-400 mt-0.5 truncate">0 kcal</p>
+                    <p id="stat-cardio-km" class="num-clean text-[10px] text-gray-500 mt-0.5">0 km</p>
                 </div>
-                <div class="card-dark p-3 border-t-2 border-t-amber-400/60">
+                <div class="card-dark p-3 sm:p-3.5 relative overflow-hidden">
+                    <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-400/80 to-yellow-200/40"></div>
                     <p class="text-[11px] text-gray-400">Berat Badan</p>
-                    <p id="stat-weight" class="text-sm sm:text-lg font-extrabold text-amber-400 mt-0.5 truncate">- kg</p>
-                    <p id="stat-tdee" class="text-[10px] text-gray-500 mt-0.5">- kcal/hari</p>
+                    <p id="stat-weight" class="num-clean text-sm sm:text-lg font-extrabold text-amber-400 mt-0.5 truncate">- kg</p>
+                    <p id="stat-tdee" class="num-clean text-[10px] text-gray-500 mt-0.5">- kcal/hari</p>
                 </div>
             </section>
 
             <!-- TAB 1: WORKOUT -->
             <section id="tab-workout" class="tab-panel space-y-4">
                 <div class="card-dark p-3.5 sm:p-4">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold text-white flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-xs font-bold text-white flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400/60"></span>
                             Grafik Volume Latihan (kg)
                         </span>
-                        <span id="workout-sets-mini" class="text-[11px] text-emerald-300/80 font-medium">0 set</span>
+                        <span id="workout-sets-mini" class="num-clean px-2 py-0.5 rounded-full bg-emerald-500/10 text-[11px] text-emerald-300 font-medium">0 set</span>
                     </div>
                     <div class="h-44 sm:h-56">
                         <canvas id="workout-chart"></canvas>
@@ -262,9 +269,9 @@
                 <div class="card-dark p-3.5 sm:p-4">
                     <div class="flex items-center justify-between gap-2 mb-3">
                         <h2 class="text-xs font-bold uppercase tracking-wider text-gray-300">Riwayat Latihan</h2>
-                        <input type="text" id="workout-search" placeholder="Cari..." class="input-dark w-36 sm:w-48">
+                        <input type="text" id="workout-search" placeholder="Cari gerakan..." class="input-dark w-36 sm:w-48">
                     </div>
-                    <div id="workout-list" class="divide-y divide-[#182030]">
+                    <div id="workout-list" class="divide-y divide-white/[0.05]">
                         <p class="py-5 text-center text-xs text-gray-500">Memuat data...</p>
                     </div>
                 </div>
@@ -273,12 +280,12 @@
             <!-- TAB 2: CARDIO -->
             <section id="tab-cardio" class="tab-panel hidden space-y-4">
                 <div class="card-dark p-3.5 sm:p-4">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold text-white flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-xs font-bold text-white flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-sky-400 shadow-sm shadow-sky-400/60"></span>
                             Grafik Cardio (km & kcal)
                         </span>
-                        <span id="cardio-weight-info" class="text-[11px] text-sky-300/80 font-medium">BB: 65 kg</span>
+                        <span id="cardio-weight-info" class="num-clean px-2 py-0.5 rounded-full bg-sky-500/10 text-[11px] text-sky-300 font-medium">BB: 65 kg</span>
                     </div>
                     <div class="h-44 sm:h-56">
                         <canvas id="cardio-chart"></canvas>
@@ -288,9 +295,9 @@
                 <div class="card-dark p-3.5 sm:p-4">
                     <div class="flex items-center justify-between gap-2 mb-3">
                         <h2 class="text-xs font-bold uppercase tracking-wider text-gray-300">Riwayat Cardio</h2>
-                        <input type="text" id="cardio-search" placeholder="Cari..." class="input-dark w-36 sm:w-48">
+                        <input type="text" id="cardio-search" placeholder="Cari cardio..." class="input-dark w-36 sm:w-48">
                     </div>
-                    <div id="cardio-list" class="divide-y divide-[#182030]">
+                    <div id="cardio-list" class="divide-y divide-white/[0.05]">
                         <p class="py-5 text-center text-xs text-gray-500">Belum ada catatan cardio.</p>
                     </div>
                 </div>
@@ -299,12 +306,12 @@
             <!-- TAB 3: BODY METRICS -->
             <section id="tab-metrics" class="tab-panel hidden space-y-4">
                 <div class="card-dark p-3.5 sm:p-4">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold text-white flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-xs font-bold text-white flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-amber-400 shadow-sm shadow-amber-400/60"></span>
                             Grafik Berat Badan (kg)
                         </span>
-                        <span class="text-[11px] text-amber-300/80 font-medium">Tren</span>
+                        <span class="px-2 py-0.5 rounded-full bg-amber-500/10 text-[11px] text-amber-300 font-medium">Tren</span>
                     </div>
                     <div class="h-44 sm:h-56">
                         <canvas id="metrics-chart"></canvas>
@@ -313,7 +320,7 @@
 
                 <div class="card-dark p-3.5 sm:p-4">
                     <h2 class="text-xs font-bold uppercase tracking-wider text-gray-300 mb-3">Riwayat Berat & Kalori</h2>
-                    <div id="metric-list" class="divide-y divide-[#182030]">
+                    <div id="metric-list" class="divide-y divide-white/[0.05]">
                         <p class="py-5 text-center text-xs text-gray-500">Belum ada catatan berat badan.</p>
                     </div>
                 </div>
@@ -345,22 +352,22 @@
     <!-- MODAL / POPUP FORM INPUT -->
     <div id="log-modal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-panel w-full sm:max-w-md card-dark rounded-b-none sm:rounded-2xl p-4 sm:p-5 max-h-[90vh] overflow-y-auto space-y-3.5">
-            <div class="flex items-center justify-between border-b border-[#1d2738] pb-2.5">
-                <div class="flex items-center gap-1 bg-[#151c29] p-1 rounded-lg border border-[#243044]">
-                    <button type="button" data-modal-mode="workout" class="modal-mode-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500 text-gray-950 transition cursor-pointer">
+            <div class="flex items-center justify-between border-b border-white/[0.07] pb-2.5">
+                <div class="flex items-center gap-1 bg-[#141b28] p-1 rounded-xl border border-white/[0.07]">
+                    <button type="button" data-modal-mode="workout" class="modal-mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-gray-950 transition cursor-pointer">
                         Latihan
                     </button>
-                    <button type="button" data-modal-mode="cardio" class="modal-mode-btn px-2.5 py-1 rounded-md text-xs font-semibold text-gray-400 hover:text-white transition cursor-pointer">
+                    <button type="button" data-modal-mode="cardio" class="modal-mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition cursor-pointer">
                         Cardio
                     </button>
-                    <button type="button" data-modal-mode="metrics" class="modal-mode-btn px-2.5 py-1 rounded-md text-xs font-semibold text-gray-400 hover:text-white transition cursor-pointer">
+                    <button type="button" data-modal-mode="metrics" class="modal-mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition cursor-pointer">
                         Berat
                     </button>
                 </div>
                 <button
                     type="button"
                     id="close-log-modal-btn"
-                    class="text-xs px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/10 active:scale-[0.97] text-gray-300 transition cursor-pointer"
+                    class="text-xs px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] active:scale-[0.97] text-gray-300 transition cursor-pointer"
                 >
                     Tutup
                 </button>
@@ -409,7 +416,7 @@
                 <button
                     type="submit"
                     id="workout-submit-btn"
-                    class="w-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] disabled:opacity-60 text-gray-950 font-bold py-2.5 rounded-lg text-xs sm:text-sm transition cursor-pointer"
+                    class="w-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] disabled:opacity-60 text-gray-950 font-bold py-2.5 rounded-xl text-xs sm:text-sm transition cursor-pointer shadow-md shadow-emerald-500/20"
                 >
                     Simpan Latihan
                 </button>
@@ -463,7 +470,7 @@
                 <button
                     type="submit"
                     id="cardio-submit-btn"
-                    class="w-full bg-sky-400 hover:bg-sky-300 active:scale-[0.99] disabled:opacity-60 text-gray-950 font-bold py-2.5 rounded-lg text-xs sm:text-sm transition cursor-pointer"
+                    class="w-full bg-sky-400 hover:bg-sky-300 active:scale-[0.99] disabled:opacity-60 text-gray-950 font-bold py-2.5 rounded-xl text-xs sm:text-sm transition cursor-pointer shadow-md shadow-sky-400/20"
                 >
                     Simpan Cardio
                 </button>
@@ -490,16 +497,16 @@
                         <option value="active">Sangat Aktif 6-7x/mgg (x1.725)</option>
                     </select>
                 </div>
-                <div class="rounded-lg bg-[#151c29] border border-[#243044] px-3 py-2 flex items-center justify-between text-xs">
+                <div class="rounded-xl bg-[#141b28] border border-white/[0.07] px-3 py-2 flex items-center justify-between text-xs">
                     <span id="metric-goal-hint" class="text-[11px] text-gray-400">Cut: - • Bulk: -</span>
-                    <span id="metric-calorie-preview" class="font-bold text-amber-400">- kcal/hari</span>
+                    <span id="metric-calorie-preview" class="num-clean font-bold text-amber-400">- kcal/hari</span>
                 </div>
                 <div>
                     <input type="text" id="metric-notes" placeholder="Catatan (opsional)..." class="input-dark">
                 </div>
                 <button
                     type="submit"
-                    class="w-full bg-amber-400 hover:bg-amber-300 active:scale-[0.99] text-gray-950 font-bold py-2.5 rounded-lg text-xs sm:text-sm transition cursor-pointer"
+                    class="w-full bg-amber-400 hover:bg-amber-300 active:scale-[0.99] text-gray-950 font-bold py-2.5 rounded-xl text-xs sm:text-sm transition cursor-pointer shadow-md shadow-amber-400/20"
                 >
                     Simpan Berat Badan
                 </button>
@@ -590,7 +597,7 @@
 
             if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
                 const swCode = `
-                    const CACHE_NAME = 'ironpulse-v3';
+                    const CACHE_NAME = 'ironpulse-v4';
                     self.addEventListener('install', () => self.skipWaiting());
                     self.addEventListener('activate', (event) => {
                         event.waitUntil(
@@ -829,10 +836,10 @@
                 activeTab = target;
                 document.querySelectorAll('.tab-btn').forEach((b) => {
                     b.classList.remove('bg-emerald-500', 'text-gray-950', 'shadow-sm', 'shadow-emerald-500/25');
-                    b.classList.add('text-gray-400', 'hover:text-white', 'hover:bg-white/[0.03]');
+                    b.classList.add('text-gray-400', 'hover:text-white', 'hover:bg-white/[0.04]');
                 });
                 btn.classList.add('bg-emerald-500', 'text-gray-950', 'shadow-sm', 'shadow-emerald-500/25');
-                btn.classList.remove('text-gray-400', 'hover:text-white', 'hover:bg-white/[0.03]');
+                btn.classList.remove('text-gray-400', 'hover:text-white', 'hover:bg-white/[0.04]');
 
                 document.querySelectorAll('.tab-panel').forEach((panel) => panel.classList.add('hidden'));
                 const activePanel = document.getElementById(`tab-${target}`);
@@ -1031,13 +1038,13 @@
             }
 
             container.innerHTML = filtered.map((w) => `
-                <div class="history-row py-2.5 px-1.5 flex items-center justify-between gap-2 text-xs">
+                <div class="history-row py-2.5 px-2 flex items-center justify-between gap-2 text-xs">
                     <div class="min-w-0">
                         <div class="font-semibold text-white truncate">${escapeHtml(w.exercise)}</div>
-                        <div class="text-[11px] text-gray-400 truncate">${w.date} • <span class="text-emerald-300/80">${escapeHtml(w.muscle)}</span> • ${w.sets}x${w.reps}${w.notes ? ` • ${escapeHtml(w.notes)}` : ''}</div>
+                        <div class="text-[11px] text-gray-400 truncate">${w.date} • <span class="text-emerald-300/85">${escapeHtml(w.muscle)}</span> • ${w.sets}x${w.reps}${w.notes ? ` • ${escapeHtml(w.notes)}` : ''}</div>
                     </div>
                     <div class="flex items-center gap-2.5 shrink-0">
-                        <span class="font-bold text-emerald-400">${w.weight} kg</span>
+                        <span class="num-clean font-bold text-emerald-400">${w.weight} kg</span>
                         <button type="button" onclick="deleteRow('workouts', ${w.id})" class="text-[11px] text-red-400/80 hover:text-red-300 transition cursor-pointer">Hapus</button>
                     </div>
                 </div>
@@ -1097,13 +1104,13 @@
             }
 
             container.innerHTML = filtered.map((c) => `
-                <div class="history-row py-2.5 px-1.5 flex items-center justify-between gap-2 text-xs">
+                <div class="history-row py-2.5 px-2 flex items-center justify-between gap-2 text-xs">
                     <div class="min-w-0">
                         <div class="font-semibold text-white truncate">${escapeHtml(c.activity)}</div>
-                        <div class="text-[11px] text-gray-400 truncate">${c.date} • ${Number(c.distance_km)} km • ${c.duration_min} mnt • ${Number(c.speed_kmh)} km/h</div>
+                        <div class="num-clean text-[11px] text-gray-400 truncate">${c.date} • ${Number(c.distance_km)} km • ${c.duration_min} mnt • ${Number(c.speed_kmh)} km/h</div>
                     </div>
                     <div class="flex items-center gap-2.5 shrink-0">
-                        <span class="font-bold text-sky-400">${Number(c.calories).toLocaleString('id-ID')} kcal</span>
+                        <span class="num-clean font-bold text-sky-400">${Number(c.calories).toLocaleString('id-ID')} kcal</span>
                         <button type="button" onclick="deleteRow('cardio_logs', ${c.id})" class="text-[11px] text-red-400/80 hover:text-red-300 transition cursor-pointer">Hapus</button>
                     </div>
                 </div>
@@ -1175,9 +1182,9 @@
                     : estimateDailyCalories(m.weight, m.activity_level || 'moderate');
 
                 return `
-                    <div class="history-row py-2.5 px-1.5 flex items-center justify-between gap-2 text-xs">
+                    <div class="history-row py-2.5 px-2 flex items-center justify-between gap-2 text-xs">
                         <div class="min-w-0">
-                            <div class="font-semibold text-white truncate">${m.weight} kg <span class="text-emerald-400 font-normal">• ${kcal.toLocaleString('id-ID')} kcal/hari</span></div>
+                            <div class="num-clean font-semibold text-white truncate">${m.weight} kg <span class="text-emerald-400 font-normal">• ${kcal.toLocaleString('id-ID')} kcal/hari</span></div>
                             <div class="text-[11px] text-gray-400 truncate">${m.date}${m.notes ? ` • ${escapeHtml(m.notes)}` : ''}</div>
                         </div>
                         <button type="button" onclick="deleteRow('body_metrics', ${m.id})" class="text-[11px] text-red-400/80 hover:text-red-300 transition cursor-pointer shrink-0">Hapus</button>
@@ -1235,9 +1242,9 @@
                             </div>
                             <ul class="space-y-1 text-xs text-gray-300">
                                 ${items.map((ex) => `
-                                    <li class="flex justify-between border-b border-[#182030] pb-1">
+                                    <li class="flex justify-between border-b border-white/[0.05] pb-1">
                                         <span class="truncate pr-2">${escapeHtml(ex.name)}</span>
-                                        <span class="text-emerald-400 font-semibold shrink-0">${ex.sets}x${ex.reps}</span>
+                                        <span class="num-clean text-emerald-400 font-semibold shrink-0">${ex.sets}x${ex.reps}</span>
                                     </li>
                                 `).join('')}
                             </ul>
