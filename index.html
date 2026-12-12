@@ -28,18 +28,18 @@
             <div id="auth-alert" class="hidden text-xs p-3 rounded-lg"></div>
 
             <form id="auth-form" class="space-y-4">
-                <div>
-                    <label class="text-xs text-gray-400">Email</label>
-                    <input type="email" id="auth-email" placeholder="nama@email.com" class="input-dark mt-1" required>
-                </div>
-                <div>
-                    <label class="text-xs text-gray-400">Password (min. 6 karakter)</label>
-                    <input type="password" id="auth-password" placeholder="••••••••" minlength="6" class="input-dark mt-1" required>
-                </div>
-                <button type="submit" id="auth-submit-btn" class="w-full bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold py-2.5 rounded-lg transition">
-                    Masuk (Login)
-                </button>
-            </form>
+    <div>
+        <label class="text-xs text-gray-400">Username</label>
+        <input type="text" id="auth-username" placeholder="contoh: naufal" pattern="[a-zA-Z0-9_]{3,20}" title="Huruf, angka, atau underscore (3-20 karakter)" class="input-dark mt-1" required>
+    </div>
+    <div>
+        <label class="text-xs text-gray-400">Password (min. 6 karakter)</label>
+        <input type="password" id="auth-password" placeholder="••••••••" minlength="6" class="input-dark mt-1" required>
+    </div>
+    <button type="submit" id="auth-submit-btn" class="w-full bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold py-2.5 rounded-lg transition">
+        Masuk (Login)
+    </button>
+</form>
 
             <div class="text-center text-xs text-gray-400">
                 <span id="auth-toggle-text">Belum punya akun?</span>
@@ -289,33 +289,34 @@
         }
 
         document.getElementById('auth-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const email = document.getElementById('auth-email').value;
-            const password = document.getElementById('auth-password').value;
-            const btn = document.getElementById('auth-submit-btn');
-            btn.disabled = true;
-            btn.innerText = 'Memproses...';
+    e.preventDefault();
+    const rawUsername = document.getElementById('auth-username').value.trim().toLowerCase();
+    const email = `${rawUsername}@gym.local`;
+    const password = document.getElementById('auth-password').value;
+    const btn = document.getElementById('auth-submit-btn');
+    btn.disabled = true;
+    btn.innerText = 'Memproses...';
 
-            if (isRegisterMode) {
-                const { data, error } = await db.auth.signUp({ email, password });
-                if (error) {
-                    showAuthAlert(error.message);
-                } else {
-                    showAuthAlert('Akun berhasil dibuat! Silakan masuk.', false);
-                    if (data.session) checkUserSession();
-                }
-            } else {
-                const { error } = await db.auth.signInWithPassword({ email, password });
-                if (error) {
-                    showAuthAlert('Email atau password salah: ' + error.message);
-                } else {
-                    checkUserSession();
-                }
-            }
-            btn.disabled = false;
-            btn.innerText = isRegisterMode ? 'Daftar Akun Baru' : 'Masuk (Login)';
-        });
+    if (isRegisterMode) {
+        const { data, error } = await db.auth.signUp({ email, password });
+        if (error) {
+            showAuthAlert(error.message);
+        } else {
+            showAuthAlert(`Akun "${rawUsername}" berhasil dibuat! Silakan masuk.`, false);
+            if (data.session) checkUserSession();
+        }
+    } else {
+        const { error } = await db.auth.signInWithPassword({ email, password });
+        if (error) {
+            showAuthAlert('Username atau password salah: ' + error.message);
+        } else {
+            checkUserSession();
+        }
+    }
 
+    btn.disabled = false;
+    btn.innerText = isRegisterMode ? 'Daftar Akun Baru' : 'Masuk (Login)';
+});
         async function logout() {
             await db.auth.signOut();
             currentUser = null;
@@ -327,7 +328,8 @@
             const { data: { session } } = await db.auth.getSession();
             if (session && session.user) {
                 currentUser = session.user;
-                document.getElementById('user-email-label').innerText = currentUser.email;
+                const displayUsername = currentUser.email.replace('@gym.local', '');
+                document.getElementById('user-email-label').innerText = `@${displayUsername}`;
                 document.getElementById('auth-screen').classList.add('hidden');
                 document.getElementById('app-screen').classList.remove('hidden');
                 loadData();
