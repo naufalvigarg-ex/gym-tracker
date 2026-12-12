@@ -16,6 +16,9 @@
     <style>
         body {
             background-color: #0b0f17;
+            background-image:
+                radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.08), transparent 36%),
+                radial-gradient(circle at 88% 8%, rgba(56, 189, 248, 0.06), transparent 34%);
             color: #f3f4f6;
             font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
@@ -24,19 +27,72 @@
             background-color: #151c29;
             border: 1px solid #243044;
             color: #f3f4f6;
-            border-radius: 0.5rem;
+            border-radius: 0.55rem;
             padding: 0.5rem 0.7rem;
             font-size: 0.85rem;
             outline: none;
-            transition: border-color 0.15s ease;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
         }
         .input-dark:focus {
             border-color: #10b981;
+            background-color: #182131;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
         }
         .card-dark {
-            background-color: #111622;
-            border: 1px solid #1b2434;
-            border-radius: 0.85rem;
+            background: linear-gradient(180deg, rgba(19, 26, 40, 0.92) 0%, rgba(14, 19, 30, 0.96) 100%);
+            border: 1px solid #1d2738;
+            border-radius: 0.9rem;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.22s ease,
+                        box-shadow 0.22s ease;
+        }
+        @media (hover: hover) {
+            .card-dark:hover {
+                border-color: rgba(148, 163, 184, 0.22);
+                box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.75);
+            }
+        }
+        .history-row {
+            transition: background-color 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), padding-left 0.18s ease;
+            border-radius: 0.5rem;
+        }
+        @media (hover: hover) {
+            .history-row:hover {
+                background-color: rgba(255, 255, 255, 0.03);
+                transform: translateX(2px);
+            }
+        }
+        .tab-btn {
+            transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+        }
+        .tab-btn:active {
+            transform: scale(0.97);
+        }
+        .tab-panel {
+            animation: tabFadeSlide 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes tabFadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .modal-panel {
+            animation: modalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes modalPop {
+            from {
+                opacity: 0;
+                transform: translateY(12px) scale(0.985);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
         }
         .no-scrollbar::-webkit-scrollbar {
             display: none;
@@ -53,7 +109,7 @@
     <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
         <div class="w-full max-w-sm card-dark p-6 shadow-2xl">
             <div class="text-center mb-5">
-                <div class="w-10 h-10 mx-auto mb-2.5 rounded-xl bg-emerald-500 text-gray-950 font-extrabold flex items-center justify-center text-base">
+                <div class="w-10 h-10 mx-auto mb-2.5 rounded-xl bg-emerald-500 text-gray-950 font-extrabold flex items-center justify-center text-base shadow-lg shadow-emerald-500/20">
                     IP
                 </div>
                 <h1 class="text-xl font-extrabold tracking-wide text-white">IRONPULSE</h1>
@@ -91,7 +147,7 @@
                 <button
                     type="submit"
                     id="auth-submit-btn"
-                    class="w-full bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-gray-950 font-bold py-2 rounded-lg text-sm transition cursor-pointer"
+                    class="w-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] disabled:opacity-60 text-gray-950 font-bold py-2 rounded-lg text-sm transition cursor-pointer shadow-md shadow-emerald-500/15"
                 >
                     Masuk
                 </button>
@@ -102,7 +158,7 @@
                 <button
                     type="button"
                     id="auth-toggle-btn"
-                    class="text-emerald-400 hover:text-emerald-300 font-semibold ml-1 cursor-pointer"
+                    class="text-emerald-400 hover:text-emerald-300 font-semibold ml-1 transition cursor-pointer"
                 >
                     Daftar
                 </button>
@@ -113,10 +169,10 @@
     <!-- MAIN APP SCREEN -->
     <div id="app-screen" class="hidden min-h-screen flex flex-col">
         <!-- Minimal Header -->
-        <header class="sticky top-0 z-20 bg-[#0b0f17]/95 backdrop-blur border-b border-[#1b2434]">
+        <header class="sticky top-0 z-20 bg-[#0b0f17]/90 backdrop-blur-md border-b border-[#1b2434]">
             <div class="max-w-4xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
-                    <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-extrabold text-xs tracking-wider shrink-0">
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 font-extrabold text-xs tracking-wider shrink-0">
                         IP
                     </span>
                     <span id="user-email-label" class="text-xs text-gray-300 font-medium truncate">@user</span>
@@ -126,21 +182,21 @@
                     <button
                         type="button"
                         id="open-log-modal-btn"
-                        class="text-xs px-3 py-1 rounded-md bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold transition cursor-pointer"
+                        class="text-xs px-3 py-1 rounded-md bg-emerald-500 hover:bg-emerald-400 active:scale-[0.97] text-gray-950 font-bold transition cursor-pointer shadow-sm shadow-emerald-500/20"
                     >
                         + Catat
                     </button>
                     <button
                         type="button"
                         id="pwa-install-btn"
-                        class="hidden text-xs px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium cursor-pointer"
+                        class="hidden text-xs px-2.5 py-1 rounded-md bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 font-medium transition cursor-pointer"
                     >
                         Install
                     </button>
                     <button
                         type="button"
                         onclick="logout()"
-                        class="text-xs px-2.5 py-1 rounded-md bg-red-500/10 text-red-400 border border-red-500/20 font-medium cursor-pointer"
+                        class="text-xs px-2.5 py-1 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 font-medium transition cursor-pointer"
                     >
                         Keluar
                     </button>
@@ -149,17 +205,17 @@
 
             <!-- Compact Tab Bar -->
             <div class="max-w-4xl mx-auto px-3.5 pb-2">
-                <nav class="flex items-center gap-1 bg-[#111622] p-1 rounded-lg border border-[#1b2434] overflow-x-auto no-scrollbar">
-                    <button type="button" data-tab="workout" class="tab-btn flex-1 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-emerald-500 text-gray-950 cursor-pointer whitespace-nowrap">
+                <nav class="flex items-center gap-1 bg-[#111622] p-1 rounded-xl border border-[#1d2738] overflow-x-auto no-scrollbar">
+                    <button type="button" data-tab="workout" class="tab-btn flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-gray-950 shadow-sm shadow-emerald-500/25 cursor-pointer whitespace-nowrap">
                         Latihan
                     </button>
-                    <button type="button" data-tab="cardio" class="tab-btn flex-1 px-2.5 py-1.5 rounded-md text-xs font-semibold text-gray-400 hover:text-white cursor-pointer whitespace-nowrap">
+                    <button type="button" data-tab="cardio" class="tab-btn flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-white hover:bg-white/[0.03] cursor-pointer whitespace-nowrap">
                         Cardio
                     </button>
-                    <button type="button" data-tab="metrics" class="tab-btn flex-1 px-2.5 py-1.5 rounded-md text-xs font-semibold text-gray-400 hover:text-white cursor-pointer whitespace-nowrap">
+                    <button type="button" data-tab="metrics" class="tab-btn flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-white hover:bg-white/[0.03] cursor-pointer whitespace-nowrap">
                         Berat
                     </button>
-                    <button type="button" data-tab="routines" class="tab-btn flex-1 px-2.5 py-1.5 rounded-md text-xs font-semibold text-gray-400 hover:text-white cursor-pointer whitespace-nowrap">
+                    <button type="button" data-tab="routines" class="tab-btn flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-white hover:bg-white/[0.03] cursor-pointer whitespace-nowrap">
                         Program
                     </button>
                 </nav>
@@ -171,17 +227,17 @@
 
             <!-- Compact 3-Card Summary -->
             <section class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
-                <div class="card-dark p-3">
+                <div class="card-dark p-3 border-t-2 border-t-emerald-500/60">
                     <p class="text-[11px] text-gray-400">Volume Beban</p>
                     <p id="stat-volume" class="text-sm sm:text-lg font-extrabold text-emerald-400 mt-0.5 truncate">0 kg</p>
                     <p id="stat-sessions" class="text-[10px] text-gray-500 mt-0.5">0 sesi</p>
                 </div>
-                <div class="card-dark p-3">
+                <div class="card-dark p-3 border-t-2 border-t-sky-400/60">
                     <p class="text-[11px] text-gray-400">Cardio</p>
                     <p id="stat-cardio-kcal" class="text-sm sm:text-lg font-extrabold text-sky-400 mt-0.5 truncate">0 kcal</p>
                     <p id="stat-cardio-km" class="text-[10px] text-gray-500 mt-0.5">0 km</p>
                 </div>
-                <div class="card-dark p-3">
+                <div class="card-dark p-3 border-t-2 border-t-amber-400/60">
                     <p class="text-[11px] text-gray-400">Berat Badan</p>
                     <p id="stat-weight" class="text-sm sm:text-lg font-extrabold text-amber-400 mt-0.5 truncate">- kg</p>
                     <p id="stat-tdee" class="text-[10px] text-gray-500 mt-0.5">- kcal/hari</p>
@@ -192,8 +248,11 @@
             <section id="tab-workout" class="tab-panel space-y-4">
                 <div class="card-dark p-3.5 sm:p-4">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold text-white">Grafik Volume Latihan (kg)</span>
-                        <span id="workout-sets-mini" class="text-[11px] text-gray-400">0 set</span>
+                        <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            Grafik Volume Latihan (kg)
+                        </span>
+                        <span id="workout-sets-mini" class="text-[11px] text-emerald-300/80 font-medium">0 set</span>
                     </div>
                     <div class="h-44 sm:h-56">
                         <canvas id="workout-chart"></canvas>
@@ -215,8 +274,11 @@
             <section id="tab-cardio" class="tab-panel hidden space-y-4">
                 <div class="card-dark p-3.5 sm:p-4">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold text-white">Grafik Cardio (km & kcal)</span>
-                        <span id="cardio-weight-info" class="text-[11px] text-gray-400">BB: 65 kg</span>
+                        <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                            Grafik Cardio (km & kcal)
+                        </span>
+                        <span id="cardio-weight-info" class="text-[11px] text-sky-300/80 font-medium">BB: 65 kg</span>
                     </div>
                     <div class="h-44 sm:h-56">
                         <canvas id="cardio-chart"></canvas>
@@ -238,8 +300,11 @@
             <section id="tab-metrics" class="tab-panel hidden space-y-4">
                 <div class="card-dark p-3.5 sm:p-4">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold text-white">Grafik Berat Badan (kg)</span>
-                        <span class="text-[11px] text-amber-400">Tren</span>
+                        <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                            Grafik Berat Badan (kg)
+                        </span>
+                        <span class="text-[11px] text-amber-300/80 font-medium">Tren</span>
                     </div>
                     <div class="h-44 sm:h-56">
                         <canvas id="metrics-chart"></canvas>
@@ -264,7 +329,7 @@
                     <button
                         type="button"
                         onclick="seedDefaultRoutines()"
-                        class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-xs font-semibold transition cursor-pointer shrink-0"
+                        class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-[0.97] text-emerald-400 border border-emerald-500/30 text-xs font-semibold transition cursor-pointer shrink-0"
                     >
                         + Push/Pull/Leg
                     </button>
@@ -279,23 +344,23 @@
 
     <!-- MODAL / POPUP FORM INPUT -->
     <div id="log-modal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="w-full sm:max-w-md card-dark rounded-b-none sm:rounded-2xl p-4 sm:p-5 max-h-[90vh] overflow-y-auto space-y-3.5">
-            <div class="flex items-center justify-between border-b border-[#1b2434] pb-2.5">
+        <div class="modal-panel w-full sm:max-w-md card-dark rounded-b-none sm:rounded-2xl p-4 sm:p-5 max-h-[90vh] overflow-y-auto space-y-3.5">
+            <div class="flex items-center justify-between border-b border-[#1d2738] pb-2.5">
                 <div class="flex items-center gap-1 bg-[#151c29] p-1 rounded-lg border border-[#243044]">
-                    <button type="button" data-modal-mode="workout" class="modal-mode-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500 text-gray-950 cursor-pointer">
+                    <button type="button" data-modal-mode="workout" class="modal-mode-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500 text-gray-950 transition cursor-pointer">
                         Latihan
                     </button>
-                    <button type="button" data-modal-mode="cardio" class="modal-mode-btn px-2.5 py-1 rounded-md text-xs font-semibold text-gray-400 hover:text-white cursor-pointer">
+                    <button type="button" data-modal-mode="cardio" class="modal-mode-btn px-2.5 py-1 rounded-md text-xs font-semibold text-gray-400 hover:text-white transition cursor-pointer">
                         Cardio
                     </button>
-                    <button type="button" data-modal-mode="metrics" class="modal-mode-btn px-2.5 py-1 rounded-md text-xs font-semibold text-gray-400 hover:text-white cursor-pointer">
+                    <button type="button" data-modal-mode="metrics" class="modal-mode-btn px-2.5 py-1 rounded-md text-xs font-semibold text-gray-400 hover:text-white transition cursor-pointer">
                         Berat
                     </button>
                 </div>
                 <button
                     type="button"
                     id="close-log-modal-btn"
-                    class="text-xs px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/10 text-gray-300 cursor-pointer"
+                    class="text-xs px-2.5 py-1 rounded-md bg-white/5 hover:bg-white/10 active:scale-[0.97] text-gray-300 transition cursor-pointer"
                 >
                     Tutup
                 </button>
@@ -344,7 +409,7 @@
                 <button
                     type="submit"
                     id="workout-submit-btn"
-                    class="w-full bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-gray-950 font-bold py-2.5 rounded-lg text-xs sm:text-sm transition cursor-pointer"
+                    class="w-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] disabled:opacity-60 text-gray-950 font-bold py-2.5 rounded-lg text-xs sm:text-sm transition cursor-pointer"
                 >
                     Simpan Latihan
                 </button>
@@ -386,7 +451,7 @@
                 <div>
                     <div class="flex items-center justify-between mb-1">
                         <label class="text-[11px] text-gray-400">Kalori Terbuang (kcal)</label>
-                        <button type="button" id="cardio-recalc-btn" class="text-[11px] text-sky-400 cursor-pointer">
+                        <button type="button" id="cardio-recalc-btn" class="text-[11px] text-sky-400 hover:text-sky-300 transition cursor-pointer">
                             Auto
                         </button>
                     </div>
@@ -398,7 +463,7 @@
                 <button
                     type="submit"
                     id="cardio-submit-btn"
-                    class="w-full bg-sky-400 hover:bg-sky-300 disabled:opacity-60 text-gray-950 font-bold py-2.5 rounded-lg text-xs sm:text-sm transition cursor-pointer"
+                    class="w-full bg-sky-400 hover:bg-sky-300 active:scale-[0.99] disabled:opacity-60 text-gray-950 font-bold py-2.5 rounded-lg text-xs sm:text-sm transition cursor-pointer"
                 >
                     Simpan Cardio
                 </button>
@@ -434,7 +499,7 @@
                 </div>
                 <button
                     type="submit"
-                    class="w-full bg-amber-400 hover:bg-amber-300 text-gray-950 font-bold py-2.5 rounded-lg text-xs sm:text-sm transition cursor-pointer"
+                    class="w-full bg-amber-400 hover:bg-amber-300 active:scale-[0.99] text-gray-950 font-bold py-2.5 rounded-lg text-xs sm:text-sm transition cursor-pointer"
                 >
                     Simpan Berat Badan
                 </button>
@@ -463,7 +528,6 @@
         let metricsChartInstance = null;
         let deferredInstallPrompt = null;
 
-        // Modal controls
         const logModal = document.getElementById('log-modal');
         const openLogModalBtn = document.getElementById('open-log-modal-btn');
         const closeLogModalBtn = document.getElementById('close-log-modal-btn');
@@ -526,7 +590,7 @@
 
             if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
                 const swCode = `
-                    const CACHE_NAME = 'ironpulse-v2';
+                    const CACHE_NAME = 'ironpulse-v3';
                     self.addEventListener('install', () => self.skipWaiting());
                     self.addEventListener('activate', (event) => {
                         event.waitUntil(
@@ -764,14 +828,18 @@
                 const target = btn.dataset.tab;
                 activeTab = target;
                 document.querySelectorAll('.tab-btn').forEach((b) => {
-                    b.classList.remove('bg-emerald-500', 'text-gray-950');
-                    b.classList.add('text-gray-400');
+                    b.classList.remove('bg-emerald-500', 'text-gray-950', 'shadow-sm', 'shadow-emerald-500/25');
+                    b.classList.add('text-gray-400', 'hover:text-white', 'hover:bg-white/[0.03]');
                 });
-                btn.classList.add('bg-emerald-500', 'text-gray-950');
-                btn.classList.remove('text-gray-400');
+                btn.classList.add('bg-emerald-500', 'text-gray-950', 'shadow-sm', 'shadow-emerald-500/25');
+                btn.classList.remove('text-gray-400', 'hover:text-white', 'hover:bg-white/[0.03]');
 
                 document.querySelectorAll('.tab-panel').forEach((panel) => panel.classList.add('hidden'));
-                document.getElementById(`tab-${target}`).classList.remove('hidden');
+                const activePanel = document.getElementById(`tab-${target}`);
+                activePanel.classList.remove('hidden');
+                activePanel.style.animation = 'none';
+                void activePanel.offsetWidth;
+                activePanel.style.animation = '';
                 renderCharts();
             });
         });
@@ -838,7 +906,7 @@
                         datasets: [{
                             data: wDates.map((d) => Number(volumeByDate[d].toFixed(1))),
                             borderColor: '#10b981',
-                            backgroundColor: 'rgba(16,185,129,0.14)',
+                            backgroundColor: 'rgba(16,185,129,0.16)',
                             fill: true,
                             tension: 0.35,
                             pointRadius: 2.5
@@ -901,7 +969,7 @@
                         datasets: [{
                             data: sortedMetrics.map((m) => Number(m.weight)),
                             borderColor: '#fbbf24',
-                            backgroundColor: 'rgba(251,191,36,0.14)',
+                            backgroundColor: 'rgba(251,191,36,0.16)',
                             fill: true,
                             tension: 0.35,
                             pointRadius: 2.5
@@ -963,14 +1031,14 @@
             }
 
             container.innerHTML = filtered.map((w) => `
-                <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
+                <div class="history-row py-2.5 px-1.5 flex items-center justify-between gap-2 text-xs">
                     <div class="min-w-0">
                         <div class="font-semibold text-white truncate">${escapeHtml(w.exercise)}</div>
-                        <div class="text-[11px] text-gray-400 truncate">${w.date} • ${escapeHtml(w.muscle)} • ${w.sets}x${w.reps}${w.notes ? ` • ${escapeHtml(w.notes)}` : ''}</div>
+                        <div class="text-[11px] text-gray-400 truncate">${w.date} • <span class="text-emerald-300/80">${escapeHtml(w.muscle)}</span> • ${w.sets}x${w.reps}${w.notes ? ` • ${escapeHtml(w.notes)}` : ''}</div>
                     </div>
                     <div class="flex items-center gap-2.5 shrink-0">
                         <span class="font-bold text-emerald-400">${w.weight} kg</span>
-                        <button type="button" onclick="deleteRow('workouts', ${w.id})" class="text-[11px] text-red-400 cursor-pointer">Hapus</button>
+                        <button type="button" onclick="deleteRow('workouts', ${w.id})" class="text-[11px] text-red-400/80 hover:text-red-300 transition cursor-pointer">Hapus</button>
                     </div>
                 </div>
             `).join('');
@@ -1029,14 +1097,14 @@
             }
 
             container.innerHTML = filtered.map((c) => `
-                <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
+                <div class="history-row py-2.5 px-1.5 flex items-center justify-between gap-2 text-xs">
                     <div class="min-w-0">
                         <div class="font-semibold text-white truncate">${escapeHtml(c.activity)}</div>
                         <div class="text-[11px] text-gray-400 truncate">${c.date} • ${Number(c.distance_km)} km • ${c.duration_min} mnt • ${Number(c.speed_kmh)} km/h</div>
                     </div>
                     <div class="flex items-center gap-2.5 shrink-0">
                         <span class="font-bold text-sky-400">${Number(c.calories).toLocaleString('id-ID')} kcal</span>
-                        <button type="button" onclick="deleteRow('cardio_logs', ${c.id})" class="text-[11px] text-red-400 cursor-pointer">Hapus</button>
+                        <button type="button" onclick="deleteRow('cardio_logs', ${c.id})" class="text-[11px] text-red-400/80 hover:text-red-300 transition cursor-pointer">Hapus</button>
                     </div>
                 </div>
             `).join('');
@@ -1107,12 +1175,12 @@
                     : estimateDailyCalories(m.weight, m.activity_level || 'moderate');
 
                 return `
-                    <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
+                    <div class="history-row py-2.5 px-1.5 flex items-center justify-between gap-2 text-xs">
                         <div class="min-w-0">
                             <div class="font-semibold text-white truncate">${m.weight} kg <span class="text-emerald-400 font-normal">• ${kcal.toLocaleString('id-ID')} kcal/hari</span></div>
                             <div class="text-[11px] text-gray-400 truncate">${m.date}${m.notes ? ` • ${escapeHtml(m.notes)}` : ''}</div>
                         </div>
-                        <button type="button" onclick="deleteRow('body_metrics', ${m.id})" class="text-[11px] text-red-400 cursor-pointer shrink-0">Hapus</button>
+                        <button type="button" onclick="deleteRow('body_metrics', ${m.id})" class="text-[11px] text-red-400/80 hover:text-red-300 transition cursor-pointer shrink-0">Hapus</button>
                     </div>
                 `;
             }).join('');
@@ -1163,7 +1231,7 @@
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-2">
                                 <h3 class="text-xs font-bold text-white">${escapeHtml(r.name)}</h3>
-                                <button type="button" onclick="deleteRow('routines', ${r.id})" class="text-[11px] text-red-400 cursor-pointer">Hapus</button>
+                                <button type="button" onclick="deleteRow('routines', ${r.id})" class="text-[11px] text-red-400/80 hover:text-red-300 transition cursor-pointer">Hapus</button>
                             </div>
                             <ul class="space-y-1 text-xs text-gray-300">
                                 ${items.map((ex) => `
