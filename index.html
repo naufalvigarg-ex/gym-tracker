@@ -1,560 +1,720 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>IronPulse Gym Tracker</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
-        body { background-color: #090d16; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; }
-        .card { background-color: #111827; border: 1px solid #1f2937; border-radius: 1rem; }
-        .input-dark { background-color: #1f2937; border: 1px solid #374151; color: #fff; border-radius: 0.5rem; padding: 0.6rem 0.85rem; width: 100%; }
-        .input-dark:focus { outline: none; border-color: #10b981; }
+        body {
+            background-color: #0b0f17;
+            color: #f3f4f6;
+            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        .input-dark {
+            width: 100%;
+            background-color: #161d2b;
+            border: 1px solid #283349;
+            color: #f3f4f6;
+            border-radius: 0.5rem;
+            padding: 0.55rem 0.75rem;
+            font-size: 0.875rem;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+        .input-dark:focus {
+            border-color: #10b981;
+        }
+        .card-dark {
+            background-color: #111622;
+            border: 1px solid #1e2738;
+            border-radius: 0.85rem;
+        }
     </style>
 </head>
-<body class="min-h-screen pb-20 md:pb-8">
+<body class="min-h-screen antialiased">
 
-    <!-- HALAMAN LOGIN / REGISTER -->
-    <div id="auth-screen" class="min-h-screen flex items-center justify-center px-4">
-        <div class="card p-6 md:p-8 w-full max-w-md space-y-6">
-            <div class="text-center">
-                <span class="bg-emerald-500 text-gray-950 font-black px-3 py-1.5 rounded-lg text-base">IP</span>
-                <h1 class="font-bold text-2xl mt-3 tracking-wide">GYM TRACKER</h1>
-                <p class="text-sm text-gray-400 mt-1">MASUK UNTUK MENCATAT LATIHAN PRIBADIMU</p>
+    <!-- AUTH SCREEN -->
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-md card-dark p-6 sm:p-8 shadow-2xl">
+            <div class="text-center mb-6">
+                <div class="w-11 h-11 mx-auto mb-3 rounded-xl bg-emerald-500 text-gray-950 font-extrabold flex items-center justify-center text-lg">
+                    IP
+                </div>
+                <h1 class="text-2xl font-extrabold tracking-wide text-white">GYM TRACKER</h1>
+                <p id="auth-subtitle" class="text-xs uppercase tracking-wider text-gray-400 mt-1">
+                    Masuk untuk mencatat latihan pribadimu
+                </p>
             </div>
 
-            <div id="auth-alert" class="hidden text-xs p-3 rounded-lg"></div>
+            <div id="auth-alert" class="hidden mb-4 px-4 py-3 rounded-lg text-sm border"></div>
 
             <form id="auth-form" class="space-y-4">
-    <div>
-        <label class="text-xs text-gray-400">Username</label>
-        <input type="text" id="auth-username" placeholder="contoh: naufal" pattern="[a-zA-Z0-9_]{3,20}" title="Huruf, angka, atau underscore (3-20 karakter)" class="input-dark mt-1" required>
-    </div>
-    <div>
-        <label class="text-xs text-gray-400">Password (min. 6 karakter)</label>
-        <input type="password" id="auth-password" placeholder="••••••••" minlength="6" class="input-dark mt-1" required>
-    </div>
-    <button type="submit" id="auth-submit-btn" class="w-full bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold py-2.5 rounded-lg transition">
-        Masuk (Login)
-    </button>
-</form>
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Username</label>
+                    <input
+                        type="text"
+                        id="auth-username"
+                        placeholder="contoh: naufal"
+                        pattern="[a-zA-Z0-9_]{3,20}"
+                        title="Gunakan 3-20 karakter huruf, angka, atau underscore (_)"
+                        class="input-dark"
+                        required
+                    >
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Password (min. 6 karakter)</label>
+                    <input
+                        type="password"
+                        id="auth-password"
+                        placeholder="••••••••"
+                        minlength="6"
+                        class="input-dark"
+                        required
+                    >
+                </div>
+                <button
+                    type="submit"
+                    id="auth-submit-btn"
+                    class="w-full bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-gray-950 font-bold py-2.5 rounded-lg transition cursor-pointer"
+                >
+                    Masuk (Login)
+                </button>
+            </form>
 
-            <div class="text-center text-xs text-gray-400">
+            <div class="mt-5 text-center text-sm text-gray-400">
                 <span id="auth-toggle-text">Belum punya akun?</span>
-                <button type="button" onclick="toggleAuthMode()" id="auth-toggle-btn" class="text-emerald-400 font-semibold hover:underline ml-1">
-                    Daftar Sekarang
+                <button
+                    type="button"
+                    id="auth-toggle-btn"
+                    class="text-emerald-400 hover:text-emerald-300 font-semibold ml-1 cursor-pointer"
+                >
+                    Daftar sekarang
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- HALAMAN UTAMA APLIKASI (MUNCUL SETELAH LOGIN) -->
-    <div id="app-screen" class="hidden">
-        <!-- Navbar -->
-        <nav class="bg-gray-900/90 backdrop-blur border-b border-gray-800 sticky top-0 z-30 px-4 py-3">
-            <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-2">
-                <div class="flex items-center gap-2">
-                    <span class="bg-emerald-500 text-gray-950 font-black px-2.5 py-1 rounded-lg text-sm">IP</span>
-                    <div>
-                        <h1 class="font-bold text-base leading-none">IRONPULSE</h1>
-                        <span id="user-email-label" class="text-[11px] text-gray-400"></span>
-                    </div>
+    <!-- MAIN APP SCREEN -->
+    <div id="app-screen" class="hidden min-h-screen flex flex-col">
+        <header class="sticky top-0 z-20 bg-[#0b0f17]/90 backdrop-blur border-b border-[#1e2738]">
+            <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-400 font-extrabold text-sm tracking-wider">
+                        IRONPULSE
+                    </span>
+                    <span id="user-email-label" class="text-sm text-gray-300 font-medium">@user</span>
                 </div>
-                <div class="flex items-center gap-1.5 text-xs md:text-sm">
-                    <button onclick="switchTab('workout')" id="tab-workout" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-gray-950 font-semibold">Latihan</button>
-                    <button onclick="switchTab('routines')" id="tab-routines" class="px-2.5 py-1.5 rounded-lg bg-gray-800 text-gray-300">Program</button>
-                    <button onclick="switchTab('metrics')" id="tab-metrics" class="px-2.5 py-1.5 rounded-lg bg-gray-800 text-gray-300">Berat Badan</button>
-                    <button onclick="logout()" class="px-2.5 py-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white ml-1">Keluar</button>
-                </div>
-            </div>
-        </nav>
 
-        <main class="max-w-6xl mx-auto px-4 mt-6 space-y-6">
-            <!-- Ringkasan Statistik -->
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div class="card p-4">
+                <nav class="flex items-center gap-1.5 bg-[#111622] p-1 rounded-lg border border-[#1e2738]">
+                    <button type="button" data-tab="workout" class="tab-btn px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold bg-emerald-500 text-gray-950 cursor-pointer">
+                        Latihan
+                    </button>
+                    <button type="button" data-tab="metrics" class="tab-btn px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-gray-400 hover:text-white cursor-pointer">
+                        Berat Badan
+                    </button>
+                    <button type="button" data-tab="routines" class="tab-btn px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-gray-400 hover:text-white cursor-pointer">
+                        Program
+                    </button>
+                </nav>
+
+                <button
+                    type="button"
+                    onclick="logout()"
+                    class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20 font-medium transition cursor-pointer"
+                >
+                    Keluar
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+            <div id="app-banner" class="hidden px-4 py-3 rounded-lg text-sm border"></div>
+
+            <!-- Stats Row -->
+            <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="card-dark p-4">
                     <p class="text-xs text-gray-400">Total Sesi Latihan</p>
-                    <p id="stat-sessions" class="text-2xl font-bold text-white mt-1">0</p>
+                    <p id="stat-sessions" class="text-2xl font-extrabold text-white mt-1">0</p>
                 </div>
-                <div class="card p-4">
+                <div class="card-dark p-4">
                     <p class="text-xs text-gray-400">Total Volume (kg)</p>
-                    <p id="stat-volume" class="text-2xl font-bold text-emerald-400 mt-1">0 kg</p>
+                    <p id="stat-volume" class="text-2xl font-extrabold text-emerald-400 mt-1">0 kg</p>
                 </div>
-                <div class="card p-4">
+                <div class="card-dark p-4">
                     <p class="text-xs text-gray-400">Total Set</p>
-                    <p id="stat-sets" class="text-2xl font-bold text-blue-400 mt-1">0</p>
+                    <p id="stat-sets" class="text-2xl font-extrabold text-sky-400 mt-1">0</p>
                 </div>
-                <div class="card p-4">
+                <div class="card-dark p-4">
                     <p class="text-xs text-gray-400">Berat Badan Terkini</p>
-                    <p id="stat-weight" class="text-2xl font-bold text-amber-400 mt-1">- kg</p>
+                    <p id="stat-weight" class="text-2xl font-extrabold text-amber-400 mt-1">- kg</p>
                 </div>
-            </div>
+            </section>
 
-            <!-- TAB 1: LOG LATIHAN -->
-            <section id="section-workout" class="grid md:grid-cols-3 gap-6">
-                <div class="card p-5 h-fit">
-                    <h2 class="font-bold text-lg mb-4 text-emerald-400">+ Catat Latihan</h2>
-                    <form id="form-workout" class="space-y-3">
+            <!-- TAB 1: WORKOUT -->
+            <section id="tab-workout" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-4 card-dark p-5 h-fit">
+                    <h2 class="text-base font-bold text-emerald-400 mb-4">+ Catat Latihan</h2>
+                    <form id="workout-form" class="space-y-3.5">
                         <div>
-                            <label class="text-xs text-gray-400">Tanggal</label>
-                            <input type="date" id="w-date" class="input-dark mt-1" required>
+                            <label class="block text-xs text-gray-400 mb-1">Tanggal</label>
+                            <input type="date" id="workout-date" class="input-dark" required>
                         </div>
                         <div>
-                            <label class="text-xs text-gray-400">Kategori Otot</label>
-                            <select id="w-muscle" class="input-dark mt-1">
-                                <option value="Chest">Chest (Dada)</option>
-                                <option value="Back">Back (Punggung)</option>
-                                <option value="Legs">Legs (Kaki)</option>
-                                <option value="Shoulders">Shoulders (Bahu)</option>
-                                <option value="Arms">Arms (Lengan)</option>
-                                <option value="Core">Core (Perut)</option>
+                            <label class="block text-xs text-gray-400 mb-1">Kategori Otot</label>
+                            <select id="workout-muscle" class="input-dark" required>
+                                <option value="Chest (Dada)">Chest (Dada)</option>
+                                <option value="Back (Punggung)">Back (Punggung)</option>
+                                <option value="Legs (Kaki)">Legs (Kaki)</option>
+                                <option value="Shoulders (Bahu)">Shoulders (Bahu)</option>
+                                <option value="Arms (Lengan)">Arms (Lengan)</option>
+                                <option value="Core / Abs">Core / Abs</option>
                                 <option value="Cardio">Cardio</option>
                             </select>
                         </div>
                         <div>
-                            <label class="text-xs text-gray-400">Nama Gerakan</label>
-                            <input type="text" id="w-exercise" placeholder="Contoh: Bench Press" class="input-dark mt-1" required>
+                            <label class="block text-xs text-gray-400 mb-1">Nama Gerakan</label>
+                            <input type="text" id="workout-exercise" placeholder="Contoh: Bench Press" class="input-dark" required>
                         </div>
-                        <div class="grid grid-cols-3 gap-2">
+                        <div class="grid grid-cols-3 gap-2.5">
                             <div>
-                                <label class="text-xs text-gray-400">Set</label>
-                                <input type="number" id="w-sets" value="3" min="1" class="input-dark mt-1" required>
+                                <label class="block text-xs text-gray-400 mb-1">Set</label>
+                                <input type="number" id="workout-sets" min="1" value="3" class="input-dark" required>
                             </div>
                             <div>
-                                <label class="text-xs text-gray-400">Reps</label>
-                                <input type="number" id="w-reps" value="10" min="1" class="input-dark mt-1" required>
+                                <label class="block text-xs text-gray-400 mb-1">Reps</label>
+                                <input type="number" id="workout-reps" min="1" value="10" class="input-dark" required>
                             </div>
                             <div>
-                                <label class="text-xs text-gray-400">Beban (kg)</label>
-                                <input type="number" step="0.5" id="w-weight" value="20" min="0" class="input-dark mt-1" required>
+                                <label class="block text-xs text-gray-400 mb-1">Beban (kg)</label>
+                                <input type="number" id="workout-weight" min="0" step="0.5" value="20" class="input-dark" required>
                             </div>
                         </div>
                         <div>
-                            <label class="text-xs text-gray-400">Catatan (Opsional)</label>
-                            <input type="text" id="w-notes" placeholder="RPE 8, form bagus..." class="input-dark mt-1">
+                            <label class="block text-xs text-gray-400 mb-1">Catatan (Opsional)</label>
+                            <input type="text" id="workout-notes" placeholder="RPE 8, form bagus..." class="input-dark">
                         </div>
-                        <button type="submit" id="btn-save-workout" class="w-full bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold py-2.5 rounded-lg transition mt-2">
+                        <button
+                            type="submit"
+                            id="workout-submit-btn"
+                            class="w-full bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-gray-950 font-bold py-2.5 rounded-lg transition cursor-pointer"
+                        >
                             Simpan Latihan
                         </button>
                     </form>
                 </div>
 
-                <div class="card p-5 md:col-span-2">
-                    <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
-                        <h2 class="font-bold text-lg">Riwayat Latihan</h2>
-                        <input type="text" id="search-workout" onkeyup="renderWorkouts()" placeholder="Cari gerakan / otot..." class="input-dark !w-48 text-sm">
+                <div class="lg:col-span-8 card-dark p-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <h2 class="text-base font-bold text-white">Riwayat Latihan</h2>
+                        <input
+                            type="text"
+                            id="workout-search"
+                            placeholder="Cari gerakan / otot..."
+                            class="input-dark sm:w-60"
+                        >
                     </div>
                     <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-left">
-                            <thead class="text-xs text-gray-400 uppercase border-b border-gray-800">
-                                <tr>
-                                    <th class="py-2.5 px-2">Tanggal</th>
-                                    <th class="py-2.5 px-2">Otot</th>
-                                    <th class="py-2.5 px-2">Gerakan</th>
-                                    <th class="py-2.5 px-2">Set x Rep</th>
-                                    <th class="py-2.5 px-2">Beban</th>
-                                    <th class="py-2.5 px-2 text-right">Aksi</th>
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="border-b border-[#1e2738] text-[11px] uppercase tracking-wider text-gray-400">
+                                    <th class="py-2.5 pr-3">Tanggal</th>
+                                    <th class="py-2.5 px-3">Otot</th>
+                                    <th class="py-2.5 px-3">Gerakan</th>
+                                    <th class="py-2.5 px-3">Set x Rep</th>
+                                    <th class="py-2.5 px-3">Beban</th>
+                                    <th class="py-2.5 pl-3 text-right">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody id="workout-table-body" class="divide-y divide-gray-800/60"></tbody>
+                            <tbody id="workout-tbody" class="divide-y divide-[#182030]">
+                                <tr>
+                                    <td colspan="6" class="py-6 text-center text-gray-500">Memuat data...</td>
+                                </tr>
+                            </tbody>
                         </table>
                     </div>
                 </div>
             </section>
 
-            <!-- TAB 2: PROGRAM LATIHAN -->
-            <section id="section-routines" class="hidden space-y-6">
-                <div class="card p-5">
-                    <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
-                        <h2 class="font-bold text-lg text-emerald-400">+ Tambah Template Program</h2>
-                        <button onclick="seedDefaultRoutines()" class="text-xs bg-gray-800 hover:bg-gray-700 text-emerald-400 px-3 py-1.5 rounded-lg">
-                            Isi Template Push/Pull/Leg Otomatis
-                        </button>
-                    </div>
-                    <form id="form-routine" class="grid grid-cols-1 md:grid-cols-6 gap-3">
-                        <input type="text" id="r-name" placeholder="Nama Program (Push Day)" class="input-dark" required>
-                        <select id="r-muscle" class="input-dark">
-                            <option value="Chest">Chest</option>
-                            <option value="Back">Back</option>
-                            <option value="Legs">Legs</option>
-                            <option value="Shoulders">Shoulders</option>
-                            <option value="Arms">Arms</option>
-                        </select>
-                        <input type="text" id="r-exercise" placeholder="Nama Gerakan" class="input-dark" required>
-                        <input type="number" id="r-sets" placeholder="Target Set" value="3" class="input-dark" required>
-                        <input type="number" id="r-reps" placeholder="Target Reps" value="10" class="input-dark" required>
-                        <button type="submit" class="bg-emerald-500 text-gray-950 font-bold rounded-lg py-2">Tambah</button>
-                    </form>
-                </div>
-                <div id="routines-container" class="grid md:grid-cols-3 gap-4"></div>
-            </section>
-
-            <!-- TAB 3: BERAT BADAN & METRICS -->
-            <section id="section-metrics" class="hidden grid md:grid-cols-3 gap-6">
-                <div class="card p-5 h-fit">
-                    <h2 class="font-bold text-lg mb-4 text-amber-400">+ Update Ukuran Tubuh</h2>
-                    <form id="form-metric" class="space-y-3">
+            <!-- TAB 2: BODY METRICS -->
+            <section id="tab-metrics" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-4 card-dark p-5 h-fit">
+                    <h2 class="text-base font-bold text-amber-400 mb-4">+ Catat Berat Badan</h2>
+                    <form id="metric-form" class="space-y-3.5">
                         <div>
-                            <label class="text-xs text-gray-400">Tanggal</label>
-                            <input type="date" id="m-date" class="input-dark mt-1" required>
+                            <label class="block text-xs text-gray-400 mb-1">Tanggal</label>
+                            <input type="date" id="metric-date" class="input-dark" required>
                         </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <label class="text-xs text-gray-400">Berat Badan (kg)</label>
-                                <input type="number" step="0.1" id="m-weight" class="input-dark mt-1" required>
-                            </div>
-                            <div>
-                                <label class="text-xs text-gray-400">Body Fat (%)</label>
-                                <input type="number" step="0.1" id="m-bf" class="input-dark mt-1">
-                            </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">Berat Badan (kg)</label>
+                            <input type="number" id="metric-weight" step="0.1" min="20" max="300" placeholder="Contoh: 65.5" class="input-dark" required>
                         </div>
-                        <div class="grid grid-cols-3 gap-2">
-                            <div>
-                                <label class="text-xs text-gray-400">Dada (cm)</label>
-                                <input type="number" step="0.1" id="m-chest" class="input-dark mt-1">
-                            </div>
-                            <div>
-                                <label class="text-xs text-gray-400">Pinggang (cm)</label>
-                                <input type="number" step="0.1" id="m-waist" class="input-dark mt-1">
-                            </div>
-                            <div>
-                                <label class="text-xs text-gray-400">Lengan (cm)</label>
-                                <input type="number" step="0.1" id="m-arm" class="input-dark mt-1">
-                            </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 mb-1">Catatan (Opsional)</label>
+                            <input type="text" id="metric-notes" placeholder="Timbang pagi setelah bangun tidur" class="input-dark">
                         </div>
-                        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold py-2.5 rounded-lg transition">
-                            Simpan Progres
+                        <button
+                            type="submit"
+                            class="w-full bg-amber-400 hover:bg-amber-300 text-gray-950 font-bold py-2.5 rounded-lg transition cursor-pointer"
+                        >
+                            Simpan Berat Badan
                         </button>
                     </form>
                 </div>
-                <div class="card p-5 md:col-span-2 space-y-4">
-                    <h2 class="font-bold text-lg">Grafik Perkembangan Berat Badan</h2>
-                    <canvas id="weightChart" height="110"></canvas>
-                    <div class="overflow-x-auto pt-2">
-                        <table class="w-full text-sm text-left">
-                            <thead class="text-xs text-gray-400 border-b border-gray-800">
-                                <tr>
-                                    <th class="py-2">Tanggal</th>
-                                    <th class="py-2">Berat</th>
-                                    <th class="py-2">Body Fat</th>
-                                    <th class="py-2">Dada / Pinggang / Lengan</th>
-                                    <th class="py-2 text-right">Aksi</th>
+
+                <div class="lg:col-span-8 card-dark p-5">
+                    <h2 class="text-base font-bold text-white mb-4">Riwayat Berat Badan</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="border-b border-[#1e2738] text-[11px] uppercase tracking-wider text-gray-400">
+                                    <th class="py-2.5 pr-3">Tanggal</th>
+                                    <th class="py-2.5 px-3">Berat</th>
+                                    <th class="py-2.5 px-3">Catatan</th>
+                                    <th class="py-2.5 pl-3 text-right">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody id="metrics-table-body" class="divide-y divide-gray-800/60"></tbody>
+                            <tbody id="metric-tbody" class="divide-y divide-[#182030]">
+                                <tr>
+                                    <td colspan="4" class="py-6 text-center text-gray-500">Belum ada catatan berat badan.</td>
+                                </tr>
+                            </tbody>
                         </table>
                     </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: ROUTINES -->
+            <section id="tab-routines" class="tab-panel hidden space-y-6">
+                <div class="card-dark p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-base font-bold text-white">Program Latihan</h2>
+                        <p class="text-xs text-gray-400 mt-0.5">Simpan template latihan agar mudah dipakai saat di gym.</p>
+                    </div>
+                    <button
+                        type="button"
+                        onclick="seedDefaultRoutines()"
+                        class="px-4 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-xs sm:text-sm font-semibold transition cursor-pointer"
+                    >
+                        Isi Template Push/Pull/Leg Otomatis
+                    </button>
+                </div>
+
+                <div id="routines-list" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="card-dark p-5 text-sm text-gray-400">Memuat program...</div>
                 </div>
             </section>
         </main>
     </div>
 
     <script>
-        // ============================================================
-        // KONFIGURASI SUPABASE (GANTI DENGAN PUNYAMU)
-        // ============================================================
         const SUPABASE_URL = 'https://suhyyecxsoiouidbgywh.supabase.co';
-        const SUPABASE_ANON_KEY = 'sb_publishable_sNBs945U0Gik3oeHFTQ0fQ_kENpCOOy';
-        const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const SUPABASE_ANON_KEY = 'ISI_ANON_KEY_KAMU_DI_SINI';
+        const EMAIL_DOMAIN = '@ironpulsegym.com';
 
-        let isRegisterMode = false;
+        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
         let currentUser = null;
-        let appData = { workouts: [], metrics: [], routines: [] };
-        let weightChartInstance = null;
+        let isRegisterMode = false;
+        let workoutsCache = [];
+        let metricsCache = [];
+        let routinesCache = [];
 
-        const today = new Date().toISOString().split('T')[0];
-        document.getElementById('w-date').value = today;
-        document.getElementById('m-date').value = today;
-
-        // ============================================================
-        // SISTEM LOGIN & REGISTER
-        // ============================================================
-        function toggleAuthMode() {
-            isRegisterMode = !isRegisterMode;
-            document.getElementById('auth-submit-btn').innerText = isRegisterMode ? 'Daftar Akun Baru' : 'Masuk (Login)';
-            document.getElementById('auth-toggle-text').innerText = isRegisterMode ? 'Sudah punya akun?' : 'Belum punya akun?';
-            document.getElementById('auth-toggle-btn').innerText = isRegisterMode ? 'Masuk di sini' : 'Daftar Sekarang';
-            document.getElementById('auth-alert').classList.add('hidden');
+        function setTodayDates() {
+            const today = new Date().toISOString().split('T')[0];
+            const wDate = document.getElementById('workout-date');
+            const mDate = document.getElementById('metric-date');
+            if (wDate && !wDate.value) wDate.value = today;
+            if (mDate && !mDate.value) mDate.value = today;
         }
 
-        function showAuthAlert(msg, isError = true) {
+        function showAuthAlert(message, isError = true) {
             const el = document.getElementById('auth-alert');
-            el.innerText = msg;
-            el.className = isError 
-                ? 'text-xs p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400' 
-                : 'text-xs p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400';
-            el.classList.remove('hidden');
+            el.textContent = message;
+            el.classList.remove('hidden', 'bg-red-500/15', 'text-red-300', 'border-red-500/30', 'bg-emerald-500/15', 'text-emerald-300', 'border-emerald-500/30');
+            if (isError) {
+                el.classList.add('bg-red-500/15', 'text-red-300', 'border-red-500/30');
+            } else {
+                el.classList.add('bg-emerald-500/15', 'text-emerald-300', 'border-emerald-500/30');
+            }
         }
+
+        function showAppBanner(message, isError = true) {
+            const el = document.getElementById('app-banner');
+            el.textContent = message;
+            el.classList.remove('hidden', 'bg-red-500/15', 'text-red-300', 'border-red-500/30', 'bg-emerald-500/15', 'text-emerald-300', 'border-emerald-500/30');
+            if (isError) {
+                el.classList.add('bg-red-500/15', 'text-red-300', 'border-red-500/30');
+            } else {
+                el.classList.add('bg-emerald-500/15', 'text-emerald-300', 'border-emerald-500/30');
+            }
+            clearTimeout(showAppBanner._timer);
+            showAppBanner._timer = setTimeout(() => {
+                el.classList.add('hidden');
+            }, 4500);
+        }
+
+        function updateAuthModeUI() {
+            const subtitle = document.getElementById('auth-subtitle');
+            const submitBtn = document.getElementById('auth-submit-btn');
+            const toggleText = document.getElementById('auth-toggle-text');
+            const toggleBtn = document.getElementById('auth-toggle-btn');
+
+            if (isRegisterMode) {
+                subtitle.textContent = 'Buat akun baru untuk menyimpan progres latihan';
+                submitBtn.textContent = 'Daftar Akun Baru';
+                toggleText.textContent = 'Sudah punya akun?';
+                toggleBtn.textContent = 'Masuk di sini';
+            } else {
+                subtitle.textContent = 'Masuk untuk mencatat latihan pribadimu';
+                submitBtn.textContent = 'Masuk (Login)';
+                toggleText.textContent = 'Belum punya akun?';
+                toggleBtn.textContent = 'Daftar sekarang';
+            }
+        }
+
+        document.getElementById('auth-toggle-btn').addEventListener('click', () => {
+            isRegisterMode = !isRegisterMode;
+            document.getElementById('auth-alert').classList.add('hidden');
+            updateAuthModeUI();
+        });
 
         document.getElementById('auth-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const rawUsername = document.getElementById('auth-username').value.trim().toLowerCase();
-    const email = `${rawUsername}@ironpulsegym.com`;
-    const password = document.getElementById('auth-password').value;
-    const btn = document.getElementById('auth-submit-btn');
-    btn.disabled = true;
-    btn.innerText = 'Memproses...';
+            e.preventDefault();
+            const rawUsername = document.getElementById('auth-username').value.trim().toLowerCase();
+            const email = `${rawUsername}${EMAIL_DOMAIN}`;
+            const password = document.getElementById('auth-password').value;
+            const btn = document.getElementById('auth-submit-btn');
 
-    if (isRegisterMode) {
-        const { data, error } = await db.auth.signUp({ email, password });
-        if (error) {
-            if (error.message.toLowerCase().includes('already registered')) {
-                showAuthAlert('Username ini sudah dipakai. Coba gunakan username lain!');
-            } else {
-                showAuthAlert(error.message);
+            if (!rawUsername) {
+                showAuthAlert('Username wajib diisi.');
+                return;
             }
-        } else if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-            showAuthAlert('Username ini sudah terdaftar. Silakan klik "Masuk di sini" atau pakai username lain!');
-        } else {
-            showAuthAlert(`Akun "${rawUsername}" berhasil dibuat! Silakan masuk.`, false);
-            if (data.session) checkUserSession();
-        }
-    } else {
-        const { error } = await db.auth.signInWithPassword({ email, password });
-        if (error) {
-            showAuthAlert('Username atau password salah: ' + error.message);
-        } else {
-            checkUserSession();
-        }
-    }
 
-    btn.disabled = false;
-    btn.innerText = isRegisterMode ? 'Daftar Akun Baru' : 'Masuk (Login)';
-});
-        async function logout() {
-            await db.auth.signOut();
-            currentUser = null;
-            document.getElementById('app-screen').classList.add('hidden');
-            document.getElementById('auth-screen').classList.remove('hidden');
-        }
+            btn.disabled = true;
+            btn.textContent = 'Memproses...';
+
+            try {
+                if (isRegisterMode) {
+                    const { data, error } = await db.auth.signUp({ email, password });
+                    if (error) {
+                        if (error.message.toLowerCase().includes('already registered')) {
+                            showAuthAlert('Username ini sudah dipakai. Coba gunakan username lain!');
+                        } else {
+                            showAuthAlert(error.message);
+                        }
+                    } else if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+                        showAuthAlert('Username ini sudah terdaftar. Silakan klik "Masuk di sini" atau pakai username lain!');
+                    } else {
+                        showAuthAlert(`Akun "${rawUsername}" berhasil dibuat! Silakan masuk.`, false);
+                        if (data.session) {
+                            await checkUserSession();
+                        }
+                    }
+                } else {
+                    const { error } = await db.auth.signInWithPassword({ email, password });
+                    if (error) {
+                        showAuthAlert('Username atau password salah: ' + error.message);
+                    } else {
+                        await checkUserSession();
+                    }
+                }
+            } catch (err) {
+                showAuthAlert('Terjadi kesalahan koneksi: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = isRegisterMode ? 'Daftar Akun Baru' : 'Masuk (Login)';
+            }
+        });
 
         async function checkUserSession() {
             const { data: { session } } = await db.auth.getSession();
             if (session && session.user) {
                 currentUser = session.user;
-                const displayUsername = currentUser.email.replace('@ironpulsegym.com', '');
-                document.getElementById('user-email-label').innerText = `@${displayUsername}`;
+                const displayUsername = (currentUser.email || '').replace(EMAIL_DOMAIN, '');
+                document.getElementById('user-email-label').textContent = `@${displayUsername}`;
                 document.getElementById('auth-screen').classList.add('hidden');
                 document.getElementById('app-screen').classList.remove('hidden');
-                loadData();
+                setTodayDates();
+                await loadData();
             } else {
+                currentUser = null;
                 document.getElementById('auth-screen').classList.remove('hidden');
                 document.getElementById('app-screen').classList.add('hidden');
             }
         }
 
-        // ============================================================
-        // CRUD DATA PRIBADI USER
-        // ============================================================
+        async function logout() {
+            await db.auth.signOut();
+            workoutsCache = [];
+            metricsCache = [];
+            routinesCache = [];
+            checkUserSession();
+        }
+
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.tab;
+                document.querySelectorAll('.tab-btn').forEach((b) => {
+                    b.classList.remove('bg-emerald-500', 'text-gray-950');
+                    b.classList.add('text-gray-400');
+                });
+                btn.classList.add('bg-emerald-500', 'text-gray-950');
+                btn.classList.remove('text-gray-400');
+
+                document.querySelectorAll('.tab-panel').forEach((panel) => {
+                    panel.classList.add('hidden');
+                });
+                document.getElementById(`tab-${target}`).classList.remove('hidden');
+            });
+        });
+
         async function loadData() {
-            const [wRes, mRes, rRes] = await Promise.all([
-                db.from('workouts').select('*').order('workout_date', { ascending: false }).order('id', { ascending: false }),
-                db.from('body_metrics').select('*').order('record_date', { ascending: false }).order('id', { ascending: false }),
-                db.from('routines').select('*').order('routine_name', { ascending: true }).order('id', { ascending: true })
+            if (!currentUser) return;
+
+            const [workoutsRes, metricsRes, routinesRes] = await Promise.all([
+                db.from('workouts').select('*').order('date', { ascending: false }).order('id', { ascending: false }),
+                db.from('body_metrics').select('*').order('date', { ascending: false }).order('id', { ascending: false }),
+                db.from('routines').select('*').order('id', { ascending: true })
             ]);
 
-            appData.workouts = wRes.data || [];
-            appData.metrics = mRes.data || [];
-            appData.routines = rRes.data || [];
+            if (workoutsRes.error || metricsRes.error || routinesRes.error) {
+                const errMsg = workoutsRes.error?.message || metricsRes.error?.message || routinesRes.error?.message;
+                showAppBanner('Gagal memuat data dari Supabase: ' + errMsg);
+            }
+
+            workoutsCache = workoutsRes.data || [];
+            metricsCache = metricsRes.data || [];
+            routinesCache = routinesRes.data || [];
 
             updateStats();
             renderWorkouts();
-            renderRoutines();
             renderMetrics();
-        }
-
-        async function seedDefaultRoutines() {
-            const defaults = [
-                { routine_name: 'Push Day', muscle_group: 'Chest', exercise_name: 'Barbell Bench Press', target_sets: 4, target_reps: 8, target_weight: 40 },
-                { routine_name: 'Push Day', muscle_group: 'Shoulders', exercise_name: 'Dumbbell Overhead Press', target_sets: 3, target_reps: 10, target_weight: 15 },
-                { routine_name: 'Pull Day', muscle_group: 'Back', exercise_name: 'Lat Pulldown', target_sets: 4, target_reps: 10, target_weight: 45 },
-                { routine_name: 'Pull Day', muscle_group: 'Arms', exercise_name: 'Dumbbell Bicep Curl', target_sets: 3, target_reps: 12, target_weight: 10 },
-                { routine_name: 'Leg Day', muscle_group: 'Legs', exercise_name: 'Barbell Back Squat', target_sets: 4, target_reps: 8, target_weight: 60 }
-            ];
-            await db.from('routines').insert(defaults);
-            loadData();
+            renderRoutines();
         }
 
         function updateStats() {
-            const uniqueDays = new Set(appData.workouts.map(w => w.workout_date)).size;
-            const totalVol = appData.workouts.reduce((sum, w) => sum + (w.sets * w.reps * parseFloat(w.weight_kg)), 0);
-            const totalSets = appData.workouts.reduce((sum, w) => sum + parseInt(w.sets), 0);
-            const latestWeight = appData.metrics.length > 0 ? appData.metrics[0].weight_kg + ' kg' : '- kg';
+            const uniqueDates = new Set(workoutsCache.map((w) => w.date));
+            const totalVolume = workoutsCache.reduce((acc, w) => acc + (Number(w.sets) * Number(w.reps) * Number(w.weight)), 0);
+            const totalSets = workoutsCache.reduce((acc, w) => acc + Number(w.sets || 0), 0);
+            const latestWeight = metricsCache.length > 0 ? `${metricsCache[0].weight} kg` : '- kg';
 
-            document.getElementById('stat-sessions').innerText = uniqueDays;
-            document.getElementById('stat-volume').innerText = totalVol.toLocaleString('id-ID') + ' kg';
-            document.getElementById('stat-sets').innerText = totalSets;
-            document.getElementById('stat-weight').innerText = latestWeight;
+            document.getElementById('stat-sessions').textContent = uniqueDates.size;
+            document.getElementById('stat-volume').textContent = `${totalVolume.toLocaleString('id-ID')} kg`;
+            document.getElementById('stat-sets').textContent = totalSets.toLocaleString('id-ID');
+            document.getElementById('stat-weight').textContent = latestWeight;
         }
 
         function renderWorkouts() {
-            const query = document.getElementById('search-workout').value.toLowerCase();
-            const tbody = document.getElementById('workout-table-body');
-            const filtered = appData.workouts.filter(w => 
-                w.exercise_name.toLowerCase().includes(query) || 
-                w.muscle_group.toLowerCase().includes(query)
-            );
+            const tbody = document.getElementById('workout-tbody');
+            const query = (document.getElementById('workout-search').value || '').trim().toLowerCase();
 
-            tbody.innerHTML = filtered.map(w => `
-                <tr class="hover:bg-gray-800/40">
-                    <td class="py-2.5 px-2 text-gray-400 whitespace-nowrap">${w.workout_date}</td>
-                    <td class="py-2.5 px-2"><span class="bg-gray-800 text-emerald-400 text-xs px-2 py-0.5 rounded">${w.muscle_group}</span></td>
-                    <td class="py-2.5 px-2 font-medium">${w.exercise_name} <span class="block text-xs text-gray-500">${w.notes || ''}</span></td>
-                    <td class="py-2.5 px-2">${w.sets} × ${w.reps}</td>
-                    <td class="py-2.5 px-2 font-bold text-white">${w.weight_kg} kg</td>
-                    <td class="py-2.5 px-2 text-right">
-                        <button onclick="deleteWorkout(${w.id})" class="text-red-400 hover:text-red-300 text-xs">Hapus</button>
+            const filtered = workoutsCache.filter((w) => {
+                if (!query) return true;
+                return (
+                    (w.exercise || '').toLowerCase().includes(query) ||
+                    (w.muscle || '').toLowerCase().includes(query) ||
+                    (w.notes || '').toLowerCase().includes(query)
+                );
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-gray-500">Belum ada riwayat latihan.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((w) => `
+                <tr class="hover:bg-white/[0.02]">
+                    <td class="py-2.5 pr-3 whitespace-nowrap text-gray-300">${w.date}</td>
+                    <td class="py-2.5 px-3 whitespace-nowrap">
+                        <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 text-xs font-medium">${escapeHtml(w.muscle)}</span>
+                    </td>
+                    <td class="py-2.5 px-3 font-medium text-white">
+                        <div>${escapeHtml(w.exercise)}</div>
+                        ${w.notes ? `<div class="text-xs text-gray-500">${escapeHtml(w.notes)}</div>` : ''}
+                    </td>
+                    <td class="py-2.5 px-3 whitespace-nowrap text-gray-300">${w.sets} x ${w.reps}</td>
+                    <td class="py-2.5 px-3 whitespace-nowrap font-semibold text-emerald-400">${w.weight} kg</td>
+                    <td class="py-2.5 pl-3 text-right whitespace-nowrap">
+                        <button type="button" onclick="deleteRow('workouts', ${w.id})" class="text-xs text-red-400 hover:text-red-300 cursor-pointer">Hapus</button>
                     </td>
                 </tr>
             `).join('');
         }
 
-        function renderRoutines() {
-            const grouped = {};
-            appData.routines.forEach(r => {
-                if (!grouped[r.routine_name]) grouped[r.routine_name] = [];
-                grouped[r.routine_name].push(r);
-            });
+        document.getElementById('workout-search').addEventListener('input', renderWorkouts);
 
-            const container = document.getElementById('routines-container');
-            container.innerHTML = Object.keys(grouped).map(name => `
-                <div class="card p-4 flex flex-col justify-between">
-                    <div>
-                        <h3 class="font-bold text-emerald-400 text-base mb-2">${name}</h3>
-                        <ul class="space-y-1.5 text-sm text-gray-300">
-                            ${grouped[name].map(item => `
-                                <li class="flex justify-between items-center bg-gray-800/50 px-2.5 py-1.5 rounded">
-                                    <span>${item.exercise_name} <span class="text-xs text-gray-400">(${item.target_sets}x${item.target_reps})</span></span>
-                                    <button onclick="useRoutine('${item.muscle_group}', '${item.exercise_name}', ${item.target_sets}, ${item.target_reps}, ${item.target_weight})" class="text-xs bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded hover:bg-emerald-500 hover:text-gray-950">Pakai</button>
-                                </li>
-                            `).join('')}
-                        </ul>
-                    </div>
-                </div>
-            `).join('');
-        }
+        document.getElementById('workout-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
 
-        function useRoutine(muscle, exercise, sets, reps, weight) {
-            document.getElementById('w-muscle').value = muscle;
-            document.getElementById('w-exercise').value = exercise;
-            document.getElementById('w-sets').value = sets;
-            document.getElementById('w-reps').value = reps;
-            document.getElementById('w-weight').value = weight;
-            switchTab('workout');
-        }
+            const btn = document.getElementById('workout-submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Menyimpan...';
+
+            const payload = {
+                user_id: currentUser.id,
+                date: document.getElementById('workout-date').value,
+                muscle: document.getElementById('workout-muscle').value,
+                exercise: document.getElementById('workout-exercise').value.trim(),
+                sets: Number(document.getElementById('workout-sets').value),
+                reps: Number(document.getElementById('workout-reps').value),
+                weight: Number(document.getElementById('workout-weight').value),
+                notes: document.getElementById('workout-notes').value.trim()
+            };
+
+            const { error } = await db.from('workouts').insert([payload]);
+
+            btn.disabled = false;
+            btn.textContent = 'Simpan Latihan';
+
+            if (error) {
+                showAppBanner('Gagal menyimpan latihan: ' + error.message);
+                return;
+            }
+
+            document.getElementById('workout-exercise').value = '';
+            document.getElementById('workout-notes').value = '';
+            showAppBanner('Latihan berhasil disimpan!', false);
+            await loadData();
+        });
 
         function renderMetrics() {
-            const tbody = document.getElementById('metrics-table-body');
-            tbody.innerHTML = appData.metrics.map(m => `
-                <tr>
-                    <td class="py-2 text-gray-400">${m.record_date}</td>
-                    <td class="py-2 font-bold text-amber-400">${m.weight_kg} kg</td>
-                    <td class="py-2">${m.body_fat_pct ? m.body_fat_pct + '%' : '-'}</td>
-                    <td class="py-2 text-xs text-gray-300">${m.chest_cm || '-'} / ${m.waist_cm || '-'} / ${m.arm_cm || '-'} cm</td>
-                    <td class="py-2 text-right">
-                        <button onclick="deleteMetric(${m.id})" class="text-red-400 text-xs">Hapus</button>
+            const tbody = document.getElementById('metric-tbody');
+            if (metricsCache.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-gray-500">Belum ada catatan berat badan.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = metricsCache.map((m) => `
+                <tr class="hover:bg-white/[0.02]">
+                    <td class="py-2.5 pr-3 whitespace-nowrap text-gray-300">${m.date}</td>
+                    <td class="py-2.5 px-3 whitespace-nowrap font-bold text-amber-400">${m.weight} kg</td>
+                    <td class="py-2.5 px-3 text-gray-400">${escapeHtml(m.notes || '-')}</td>
+                    <td class="py-2.5 pl-3 text-right whitespace-nowrap">
+                        <button type="button" onclick="deleteRow('body_metrics', ${m.id})" class="text-xs text-red-400 hover:text-red-300 cursor-pointer">Hapus</button>
                     </td>
                 </tr>
             `).join('');
+        }
 
-            const reversed = [...appData.metrics].reverse();
-            const ctx = document.getElementById('weightChart').getContext('2d');
-            if (weightChartInstance) weightChartInstance.destroy();
-            weightChartInstance = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: reversed.map(m => m.record_date),
-                    datasets: [{
-                        label: 'Berat Badan (kg)',
-                        data: reversed.map(m => m.weight_kg),
-                        borderColor: '#f59e0b',
-                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
-                        tension: 0.3,
-                        fill: true
-                    }]
+        document.getElementById('metric-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+
+            const payload = {
+                user_id: currentUser.id,
+                date: document.getElementById('metric-date').value,
+                weight: Number(document.getElementById('metric-weight').value),
+                notes: document.getElementById('metric-notes').value.trim()
+            };
+
+            const { error } = await db.from('body_metrics').insert([payload]);
+            if (error) {
+                showAppBanner('Gagal menyimpan berat badan: ' + error.message);
+                return;
+            }
+
+            document.getElementById('metric-weight').value = '';
+            document.getElementById('metric-notes').value = '';
+            showAppBanner('Berat badan tersimpan!', false);
+            await loadData();
+        });
+
+        function renderRoutines() {
+            const container = document.getElementById('routines-list');
+            if (routinesCache.length === 0) {
+                container.innerHTML = `<div class="card-dark p-5 text-sm text-gray-400 col-span-full">Belum ada program. Klik tombol template di atas untuk mengisi otomatis.</div>`;
+                return;
+            }
+
+            container.innerHTML = routinesCache.map((r) => {
+                const items = Array.isArray(r.exercises) ? r.exercises : [];
+                return `
+                    <div class="card-dark p-5 flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <h3 class="font-bold text-white">${escapeHtml(r.name)}</h3>
+                                <button type="button" onclick="deleteRow('routines', ${r.id})" class="text-xs text-red-400 hover:text-red-300 cursor-pointer">Hapus</button>
+                            </div>
+                            <ul class="space-y-1.5 text-xs text-gray-300">
+                                ${items.map((ex) => `
+                                    <li class="flex justify-between border-b border-[#182030] pb-1">
+                                        <span>${escapeHtml(ex.name)}</span>
+                                        <span class="text-emerald-400 font-semibold">${ex.sets}x${ex.reps}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function seedDefaultRoutines() {
+            if (!currentUser) return;
+            const templates = [
+                {
+                    user_id: currentUser.id,
+                    name: 'Push Day (Dada, Bahu, Trisep)',
+                    exercises: [
+                        { name: 'Barbell / Dumbbell Bench Press', sets: 4, reps: '8-10' },
+                        { name: 'Overhead Shoulder Press', sets: 3, reps: '8-12' },
+                        { name: 'Lateral Raise', sets: 3, reps: '12-15' },
+                        { name: 'Tricep Cable Pushdown', sets: 3, reps: '12-15' }
+                    ]
                 },
-                options: {
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        x: { ticks: { color: '#9ca3af' }, grid: { color: '#1f2937' } },
-                        y: { ticks: { color: '#9ca3af' }, grid: { color: '#1f2937' } }
-                    }
+                {
+                    user_id: currentUser.id,
+                    name: 'Pull Day (Punggung, Bisep)',
+                    exercises: [
+                        { name: 'Lat Pulldown / Pull Up', sets: 4, reps: '8-12' },
+                        { name: 'Seated Cable Row', sets: 3, reps: '10-12' },
+                        { name: 'Face Pull', sets: 3, reps: '12-15' },
+                        { name: 'Dumbbell Bicep Curl', sets: 3, reps: '10-12' }
+                    ]
+                },
+                {
+                    user_id: currentUser.id,
+                    name: 'Leg Day (Kaki & Core)',
+                    exercises: [
+                        { name: 'Barbell Squat / Leg Press', sets: 4, reps: '8-10' },
+                        { name: 'Romanian Deadlift', sets: 3, reps: '8-12' },
+                        { name: 'Leg Extension', sets: 3, reps: '12-15' },
+                        { name: 'Hanging Leg Raise', sets: 3, reps: '12-15' }
+                    ]
                 }
-            });
+            ];
+
+            const { error } = await db.from('routines').insert(templates);
+            if (error) {
+                showAppBanner('Gagal menambahkan template: ' + error.message);
+                return;
+            }
+            showAppBanner('Template Push/Pull/Leg berhasil ditambahkan!', false);
+            await loadData();
         }
 
-        document.getElementById('form-workout').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            await db.from('workouts').insert([{
-                workout_date: document.getElementById('w-date').value,
-                muscle_group: document.getElementById('w-muscle').value,
-                exercise_name: document.getElementById('w-exercise').value,
-                sets: parseInt(document.getElementById('w-sets').value),
-                reps: parseInt(document.getElementById('w-reps').value),
-                weight_kg: parseFloat(document.getElementById('w-weight').value),
-                notes: document.getElementById('w-notes').value
-            }]);
-            document.getElementById('w-exercise').value = '';
-            document.getElementById('w-notes').value = '';
-            loadData();
-        });
-
-        document.getElementById('form-routine').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            await db.from('routines').insert([{
-                routine_name: document.getElementById('r-name').value,
-                muscle_group: document.getElementById('r-muscle').value,
-                exercise_name: document.getElementById('r-exercise').value,
-                target_sets: parseInt(document.getElementById('r-sets').value),
-                target_reps: parseInt(document.getElementById('r-reps').value),
-                target_weight: 0
-            }]);
-            document.getElementById('r-exercise').value = '';
-            loadData();
-        });
-
-        document.getElementById('form-metric').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const bf = document.getElementById('m-bf').value;
-            const chest = document.getElementById('m-chest').value;
-            const waist = document.getElementById('m-waist').value;
-            const arm = document.getElementById('m-arm').value;
-
-            await db.from('body_metrics').insert([{
-                record_date: document.getElementById('m-date').value,
-                weight_kg: parseFloat(document.getElementById('m-weight').value),
-                body_fat_pct: bf !== '' ? parseFloat(bf) : null,
-                chest_cm: chest !== '' ? parseFloat(chest) : null,
-                waist_cm: waist !== '' ? parseFloat(waist) : null,
-                arm_cm: arm !== '' ? parseFloat(arm) : null
-            }]);
-            loadData();
-        });
-
-        async function deleteWorkout(id) {
-            if (!confirm('Hapus catatan latihan ini?')) return;
-            await db.from('workouts').delete().eq('id', id);
-            loadData();
+        async function deleteRow(table, id) {
+            const { error } = await db.from(table).delete().eq('id', id);
+            if (error) {
+                showAppBanner('Gagal menghapus data: ' + error.message);
+                return;
+            }
+            showAppBanner('Data dihapus.', false);
+            await loadData();
         }
 
-        async function deleteMetric(id) {
-            if (!confirm('Hapus data berat badan ini?')) return;
-            await db.from('body_metrics').delete().eq('id', id);
-            loadData();
+        function escapeHtml(str) {
+            return String(str)
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#39;');
         }
 
-        function switchTab(tab) {
-            ['workout', 'routines', 'metrics'].forEach(t => {
-                document.getElementById(`section-${t}`).classList.add('hidden');
-                document.getElementById(`tab-${t}`).className = 'px-2.5 py-1.5 rounded-lg bg-gray-800 text-gray-300';
-            });
-            document.getElementById(`section-${tab}`).classList.remove('hidden');
-            document.getElementById(`tab-${tab}`).className = 'px-2.5 py-1.5 rounded-lg bg-emerald-500 text-gray-950 font-semibold';
-        }
-
-        // Cek apakah user sudah login saat halaman dibuka
         checkUserSession();
     </script>
 </body>
