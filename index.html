@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0b0f17">
+    <meta name="theme-color" content="#090d14">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="IronPulse">
     <title>IronPulse Gym Tracker</title>
 
-    <link id="pwa-manifest-link" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22IronPulse%20Gym%20Tracker%22%2C%22short_name%22%3A%22IronPulse%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b0f17%22%2C%22theme_color%22%3A%22%230b0f17%22%7D">
+    <link id="pwa-manifest-link" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22IronPulse%20Gym%20Tracker%22%2C%22short_name%22%3A%22IronPulse%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23090d14%22%2C%22theme_color%22%3A%22%23090d14%22%7D">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
@@ -109,16 +109,16 @@
 </head>
 <body class="min-h-screen antialiased">
 
-    <!-- AUTH SCREEN -->
+    <!-- AUTH SCREEN (MINIMALIS) -->
     <div id="auth-screen" class="min-h-screen relative overflow-hidden flex items-center justify-center p-4">
         <div class="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full bg-emerald-500/12 blur-3xl"></div>
 
         <div class="relative z-10 w-full max-w-xs rounded-2xl border border-white/[0.1] bg-[#0e1420]/90 backdrop-blur-xl p-6 shadow-2xl">
             <div class="text-center mb-6">
                 <div class="w-11 h-11 mx-auto mb-3 rounded-xl bg-emerald-500 text-gray-950 font-black flex items-center justify-center text-base shadow-md shadow-emerald-500/20">
-                    GT
+                    IP
                 </div>
-                <h1 class="text-xl font-black tracking-wide text-white">GYM TRACKER</h1>
+                <h1 class="text-xl font-black tracking-wide text-white">IRONPULSE</h1>
                 <p id="auth-subtitle" class="text-xs text-gray-400 mt-1">
                     Masuk ke akun latihanmu
                 </p>
@@ -265,7 +265,10 @@
                 <div class="card-dark p-3.5 sm:p-4">
                     <div class="flex items-center justify-between gap-2 mb-3">
                         <h2 class="text-xs font-bold uppercase tracking-wider text-gray-300">Riwayat Latihan</h2>
-                        <input type="text" id="workout-search" placeholder="Cari gerakan..." class="input-dark w-36 sm:w-48">
+                        <div class="relative w-36 sm:w-48">
+                            <input type="text" id="workout-search" placeholder="Awalan gerakan..." class="input-dark pr-7">
+                            <button type="button" id="workout-search-clear" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-white cursor-pointer">×</button>
+                        </div>
                     </div>
                     <div id="workout-list" class="divide-y divide-white/[0.05]">
                         <p class="py-5 text-center text-xs text-gray-500">Memuat data...</p>
@@ -291,7 +294,10 @@
                 <div class="card-dark p-3.5 sm:p-4">
                     <div class="flex items-center justify-between gap-2 mb-3">
                         <h2 class="text-xs font-bold uppercase tracking-wider text-gray-300">Riwayat Cardio</h2>
-                        <input type="text" id="cardio-search" placeholder="Cari cardio..." class="input-dark w-36 sm:w-48">
+                        <div class="relative w-36 sm:w-48">
+                            <input type="text" id="cardio-search" placeholder="Awalan cardio..." class="input-dark pr-7">
+                            <button type="button" id="cardio-search-clear" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-white cursor-pointer">×</button>
+                        </div>
                     </div>
                     <div id="cardio-list" class="divide-y divide-white/[0.05]">
                         <p class="py-5 text-center text-xs text-gray-500">Belum ada catatan cardio.</p>
@@ -315,7 +321,13 @@
                 </div>
 
                 <div class="card-dark p-3.5 sm:p-4">
-                    <h2 class="text-xs font-bold uppercase tracking-wider text-gray-300 mb-3">Riwayat Berat & Kalori</h2>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-gray-300">Riwayat Berat & Kalori</h2>
+                        <div class="relative w-36 sm:w-48">
+                            <input type="text" id="metric-search" placeholder="Awalan tanggal / kg..." class="input-dark pr-7">
+                            <button type="button" id="metric-search-clear" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-white cursor-pointer">×</button>
+                        </div>
+                    </div>
                     <div id="metric-list" class="divide-y divide-white/[0.05]">
                         <p class="py-5 text-center text-xs text-gray-500">Belum ada catatan berat badan.</p>
                     </div>
@@ -593,7 +605,7 @@
 
             if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
                 const swCode = `
-                    const CACHE_NAME = 'ironpulse-v4';
+                    const CACHE_NAME = 'ironpulse-v5';
                     self.addEventListener('install', () => self.skipWaiting());
                     self.addEventListener('activate', (event) => {
                         event.waitUntil(
@@ -880,6 +892,28 @@
             renderCharts();
         }
 
+        function getPrefixMatchScore(fields, query) {
+            if (!query) return 1;
+            const cleanFields = fields
+                .map((f) => String(f || '').trim().toLowerCase())
+                .filter(Boolean);
+
+            let bestScore = 0;
+
+            for (const text of cleanFields) {
+                if (text.startsWith(query)) {
+                    bestScore = Math.max(bestScore, 3);
+                    continue;
+                }
+                const words = text.split(/[\s/\-•(),]+/).filter(Boolean);
+                if (words.some((word) => word.startsWith(query))) {
+                    bestScore = Math.max(bestScore, 2);
+                }
+            }
+
+            return bestScore;
+        }
+
         function renderCharts() {
             if (typeof Chart === 'undefined') return;
 
@@ -1019,17 +1053,25 @@
 
         function renderWorkouts() {
             const container = document.getElementById('workout-list');
-            const query = (document.getElementById('workout-search').value || '').trim().toLowerCase();
+            const searchEl = document.getElementById('workout-search');
+            const clearBtn = document.getElementById('workout-search-clear');
+            const query = (searchEl?.value || '').trim().toLowerCase();
 
-            const filtered = workoutsCache.filter((w) => {
-                if (!query) return true;
-                return (w.exercise || '').toLowerCase().includes(query)
-                    || (w.muscle || '').toLowerCase().includes(query)
-                    || (w.notes || '').toLowerCase().includes(query);
-            });
+            if (clearBtn) clearBtn.classList.toggle('hidden', query.length === 0);
+
+            const filtered = workoutsCache
+                .map((w) => ({
+                    item: w,
+                    score: getPrefixMatchScore([w.exercise, w.muscle, w.notes, w.date], query)
+                }))
+                .filter((entry) => entry.score > 0)
+                .sort((a, b) => b.score - a.score)
+                .map((entry) => entry.item);
 
             if (filtered.length === 0) {
-                container.innerHTML = `<p class="py-5 text-center text-xs text-gray-500">Belum ada riwayat latihan.</p>`;
+                container.innerHTML = `<p class="py-5 text-center text-xs text-gray-500">${
+                    query ? `Tidak ada gerakan diawali "${escapeHtml(query)}".` : 'Belum ada riwayat latihan.'
+                }</p>`;
                 return;
             }
 
@@ -1046,8 +1088,6 @@
                 </div>
             `).join('');
         }
-
-        document.getElementById('workout-search').addEventListener('input', renderWorkouts);
 
         document.getElementById('workout-form').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -1086,16 +1126,25 @@
 
         function renderCardio() {
             const container = document.getElementById('cardio-list');
-            const query = (document.getElementById('cardio-search').value || '').trim().toLowerCase();
+            const searchEl = document.getElementById('cardio-search');
+            const clearBtn = document.getElementById('cardio-search-clear');
+            const query = (searchEl?.value || '').trim().toLowerCase();
 
-            const filtered = cardioCache.filter((c) => {
-                if (!query) return true;
-                return (c.activity || '').toLowerCase().includes(query)
-                    || (c.notes || '').toLowerCase().includes(query);
-            });
+            if (clearBtn) clearBtn.classList.toggle('hidden', query.length === 0);
+
+            const filtered = cardioCache
+                .map((c) => ({
+                    item: c,
+                    score: getPrefixMatchScore([c.activity, c.notes, c.date], query)
+                }))
+                .filter((entry) => entry.score > 0)
+                .sort((a, b) => b.score - a.score)
+                .map((entry) => entry.item);
 
             if (filtered.length === 0) {
-                container.innerHTML = `<p class="py-5 text-center text-xs text-gray-500">Belum ada catatan cardio.</p>`;
+                container.innerHTML = `<p class="py-5 text-center text-xs text-gray-500">${
+                    query ? `Tidak ada cardio diawali "${escapeHtml(query)}".` : 'Belum ada catatan cardio.'
+                }</p>`;
                 return;
             }
 
@@ -1112,8 +1161,6 @@
                 </div>
             `).join('');
         }
-
-        document.getElementById('cardio-search').addEventListener('input', renderCardio);
 
         document.getElementById('cardio-form').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -1167,26 +1214,42 @@
 
         function renderMetrics() {
             const container = document.getElementById('metric-list');
-            if (metricsCache.length === 0) {
-                container.innerHTML = `<p class="py-5 text-center text-xs text-gray-500">Belum ada catatan berat badan.</p>`;
+            const searchEl = document.getElementById('metric-search');
+            const clearBtn = document.getElementById('metric-search-clear');
+            const query = (searchEl?.value || '').trim().toLowerCase();
+
+            if (clearBtn) clearBtn.classList.toggle('hidden', query.length === 0);
+
+            const filtered = metricsCache
+                .map((m) => {
+                    const kcal = Number(m.daily_calories) > 0
+                        ? Number(m.daily_calories)
+                        : estimateDailyCalories(m.weight, m.activity_level || 'moderate');
+                    return {
+                        item: m,
+                        kcal,
+                        score: getPrefixMatchScore([m.weight, kcal, m.date, m.activity_level, m.notes], query)
+                    };
+                })
+                .filter((entry) => entry.score > 0)
+                .sort((a, b) => b.score - a.score);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<p class="py-5 text-center text-xs text-gray-500">${
+                    query ? `Tidak ada catatan diawali "${escapeHtml(query)}".` : 'Belum ada catatan berat badan.'
+                }</p>`;
                 return;
             }
 
-            container.innerHTML = metricsCache.map((m) => {
-                const kcal = Number(m.daily_calories) > 0
-                    ? Number(m.daily_calories)
-                    : estimateDailyCalories(m.weight, m.activity_level || 'moderate');
-
-                return `
-                    <div class="history-row py-2.5 px-2 flex items-center justify-between gap-2 text-xs">
-                        <div class="min-w-0">
-                            <div class="num-clean font-semibold text-white truncate">${m.weight} kg <span class="text-emerald-400 font-normal">• ${kcal.toLocaleString('id-ID')} kcal/hari</span></div>
-                            <div class="text-[11px] text-gray-400 truncate">${m.date}${m.notes ? ` • ${escapeHtml(m.notes)}` : ''}</div>
-                        </div>
-                        <button type="button" onclick="deleteRow('body_metrics', ${m.id})" class="text-[11px] text-red-400/80 hover:text-red-300 transition cursor-pointer shrink-0">Hapus</button>
+            container.innerHTML = filtered.map(({ item: m, kcal }) => `
+                <div class="history-row py-2.5 px-2 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                        <div class="num-clean font-semibold text-white truncate">${m.weight} kg <span class="text-emerald-400 font-normal">• ${kcal.toLocaleString('id-ID')} kcal/hari</span></div>
+                        <div class="text-[11px] text-gray-400 truncate">${m.date}${m.notes ? ` • ${escapeHtml(m.notes)}` : ''}</div>
                     </div>
-                `;
-            }).join('');
+                    <button type="button" onclick="deleteRow('body_metrics', ${m.id})" class="text-[11px] text-red-400/80 hover:text-red-300 transition cursor-pointer shrink-0">Hapus</button>
+                </div>
+            `).join('');
         }
 
         document.getElementById('metric-form').addEventListener('submit', async (e) => {
@@ -1218,6 +1281,23 @@
             closeLogModal();
             showAppBanner(`Tersimpan (${dailyCaloriesVal.toLocaleString('id-ID')} kcal/hari)!`, false);
             await loadData();
+        });
+
+        [
+            ['workout-search', 'workout-search-clear', renderWorkouts],
+            ['cardio-search', 'cardio-search-clear', renderCardio],
+            ['metric-search', 'metric-search-clear', renderMetrics]
+        ].forEach(([inputId, clearId, renderFn]) => {
+            const inputEl = document.getElementById(inputId);
+            const clearEl = document.getElementById(clearId);
+            if (inputEl) inputEl.addEventListener('input', renderFn);
+            if (clearEl && inputEl) {
+                clearEl.addEventListener('click', () => {
+                    inputEl.value = '';
+                    renderFn();
+                    inputEl.focus();
+                });
+            }
         });
 
         function renderRoutines() {
