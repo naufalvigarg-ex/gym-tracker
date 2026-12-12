@@ -3,9 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0f17">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="IronPulse">
     <title>IronPulse Gym Tracker</title>
+
+    <link id="pwa-manifest-link" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22IronPulse%20Gym%20Tracker%22%2C%22short_name%22%3A%22IronPulse%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b0f17%22%2C%22theme_color%22%3A%22%230b0f17%22%7D">
+    <link id="pwa-apple-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%2310b981'/%3E%3Ctext x='90' y='112' text-anchor='middle' font-size='72' font-weight='900' fill='%23030712' font-family='sans-serif'%3EIP%3C/text%3E%3C/svg%3E">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     <style>
         body {
             background-color: #0b0f17;
@@ -122,13 +131,22 @@
                     </button>
                 </nav>
 
-                <button
-                    type="button"
-                    onclick="logout()"
-                    class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20 font-medium transition cursor-pointer"
-                >
-                    Keluar
-                </button>
+                <div class="flex items-center gap-2">
+                    <button
+                        type="button"
+                        id="pwa-install-btn"
+                        class="hidden text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 border border-emerald-500/30 font-medium transition cursor-pointer"
+                    >
+                        Install App
+                    </button>
+                    <button
+                        type="button"
+                        onclick="logout()"
+                        class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20 font-medium transition cursor-pointer"
+                    >
+                        Keluar
+                    </button>
+                </div>
             </div>
         </header>
 
@@ -211,34 +229,50 @@
                     </form>
                 </div>
 
-                <div class="lg:col-span-8 card-dark p-5">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                        <h2 class="text-base font-bold text-white">Riwayat Latihan Beban</h2>
-                        <input
-                            type="text"
-                            id="workout-search"
-                            placeholder="Cari gerakan / otot..."
-                            class="input-dark sm:w-60"
-                        >
+                <div class="lg:col-span-8 space-y-6">
+                    <!-- Grafik Volume Latihan -->
+                    <div class="card-dark p-5">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h2 class="text-base font-bold text-white">Grafik Progres Volume Latihan</h2>
+                                <p class="text-xs text-gray-400">Akumulasi volume beban (kg) per tanggal latihan</p>
+                            </div>
+                        </div>
+                        <div class="h-56">
+                            <canvas id="workout-chart"></canvas>
+                        </div>
                     </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse text-sm">
-                            <thead>
-                                <tr class="border-b border-[#1e2738] text-[11px] uppercase tracking-wider text-gray-400">
-                                    <th class="py-2.5 pr-3">Tanggal</th>
-                                    <th class="py-2.5 px-3">Otot</th>
-                                    <th class="py-2.5 px-3">Gerakan</th>
-                                    <th class="py-2.5 px-3">Set x Rep</th>
-                                    <th class="py-2.5 px-3">Beban</th>
-                                    <th class="py-2.5 pl-3 text-right">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="workout-tbody" class="divide-y divide-[#182030]">
-                                <tr>
-                                    <td colspan="6" class="py-6 text-center text-gray-500">Memuat data...</td>
-                                </tr>
-                            </tbody>
-                        </table>
+
+                    <!-- Riwayat Latihan -->
+                    <div class="card-dark p-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                            <h2 class="text-base font-bold text-white">Riwayat Latihan Beban</h2>
+                            <input
+                                type="text"
+                                id="workout-search"
+                                placeholder="Cari gerakan / otot..."
+                                class="input-dark sm:w-60"
+                            >
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="border-b border-[#1e2738] text-[11px] uppercase tracking-wider text-gray-400">
+                                        <th class="py-2.5 pr-3">Tanggal</th>
+                                        <th class="py-2.5 px-3">Otot</th>
+                                        <th class="py-2.5 px-3">Gerakan</th>
+                                        <th class="py-2.5 px-3">Set x Rep</th>
+                                        <th class="py-2.5 px-3">Beban</th>
+                                        <th class="py-2.5 pl-3 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="workout-tbody" class="divide-y divide-[#182030]">
+                                    <tr>
+                                        <td colspan="6" class="py-6 text-center text-gray-500">Memuat data...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -320,34 +354,50 @@
                     </form>
                 </div>
 
-                <div class="lg:col-span-8 card-dark p-5">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                        <h2 class="text-base font-bold text-white">Riwayat Cardio</h2>
-                        <input
-                            type="text"
-                            id="cardio-search"
-                            placeholder="Cari jenis cardio / catatan..."
-                            class="input-dark sm:w-60"
-                        >
+                <div class="lg:col-span-8 space-y-6">
+                    <!-- Grafik Cardio -->
+                    <div class="card-dark p-5">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h2 class="text-base font-bold text-white">Grafik Progres Cardio</h2>
+                                <p class="text-xs text-gray-400">Jarak (km) dan kalori terbakar (kcal) per tanggal</p>
+                            </div>
+                        </div>
+                        <div class="h-56">
+                            <canvas id="cardio-chart"></canvas>
+                        </div>
                     </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse text-sm">
-                            <thead>
-                                <tr class="border-b border-[#1e2738] text-[11px] uppercase tracking-wider text-gray-400">
-                                    <th class="py-2.5 pr-3">Tanggal</th>
-                                    <th class="py-2.5 px-3">Aktivitas</th>
-                                    <th class="py-2.5 px-3">Jarak & Speed</th>
-                                    <th class="py-2.5 px-3">Durasi</th>
-                                    <th class="py-2.5 px-3">Kalori</th>
-                                    <th class="py-2.5 pl-3 text-right">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="cardio-tbody" class="divide-y divide-[#182030]">
-                                <tr>
-                                    <td colspan="6" class="py-6 text-center text-gray-500">Belum ada catatan cardio.</td>
-                                </tr>
-                            </tbody>
-                        </table>
+
+                    <!-- Riwayat Cardio -->
+                    <div class="card-dark p-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                            <h2 class="text-base font-bold text-white">Riwayat Cardio</h2>
+                            <input
+                                type="text"
+                                id="cardio-search"
+                                placeholder="Cari jenis cardio / catatan..."
+                                class="input-dark sm:w-60"
+                            >
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="border-b border-[#1e2738] text-[11px] uppercase tracking-wider text-gray-400">
+                                        <th class="py-2.5 pr-3">Tanggal</th>
+                                        <th class="py-2.5 px-3">Aktivitas</th>
+                                        <th class="py-2.5 px-3">Jarak & Speed</th>
+                                        <th class="py-2.5 px-3">Durasi</th>
+                                        <th class="py-2.5 px-3">Kalori</th>
+                                        <th class="py-2.5 pl-3 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cardio-tbody" class="divide-y divide-[#182030]">
+                                    <tr>
+                                        <td colspan="6" class="py-6 text-center text-gray-500">Belum ada catatan cardio.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -398,25 +448,41 @@
                     </form>
                 </div>
 
-                <div class="lg:col-span-8 card-dark p-5">
-                    <h2 class="text-base font-bold text-white mb-4">Riwayat Berat Badan & Kalori</h2>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse text-sm">
-                            <thead>
-                                <tr class="border-b border-[#1e2738] text-[11px] uppercase tracking-wider text-gray-400">
-                                    <th class="py-2.5 pr-3">Tanggal</th>
-                                    <th class="py-2.5 px-3">Berat</th>
-                                    <th class="py-2.5 px-3">Kalori / Hari</th>
-                                    <th class="py-2.5 px-3">Catatan</th>
-                                    <th class="py-2.5 pl-3 text-right">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="metric-tbody" class="divide-y divide-[#182030]">
-                                <tr>
-                                    <td colspan="5" class="py-6 text-center text-gray-500">Belum ada catatan berat badan.</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                <div class="lg:col-span-8 space-y-6">
+                    <!-- Grafik Berat Badan -->
+                    <div class="card-dark p-5">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h2 class="text-base font-bold text-white">Grafik Tren Berat Badan</h2>
+                                <p class="text-xs text-gray-400">Perubahan berat badan (kg) dari waktu ke waktu</p>
+                            </div>
+                        </div>
+                        <div class="h-56">
+                            <canvas id="metrics-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Riwayat Berat Badan -->
+                    <div class="card-dark p-5">
+                        <h2 class="text-base font-bold text-white mb-4">Riwayat Berat Badan & Kalori</h2>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="border-b border-[#1e2738] text-[11px] uppercase tracking-wider text-gray-400">
+                                        <th class="py-2.5 pr-3">Tanggal</th>
+                                        <th class="py-2.5 px-3">Berat</th>
+                                        <th class="py-2.5 px-3">Kalori / Hari</th>
+                                        <th class="py-2.5 px-3">Catatan</th>
+                                        <th class="py-2.5 pl-3 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="metric-tbody" class="divide-y divide-[#182030]">
+                                    <tr>
+                                        <td colspan="5" class="py-6 text-center text-gray-500">Belum ada catatan berat badan.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -458,6 +524,87 @@
         let metricsCache = [];
         let routinesCache = [];
         let calorieManuallyEdited = false;
+
+        let workoutChartInstance = null;
+        let cardioChartInstance = null;
+        let metricsChartInstance = null;
+        let deferredInstallPrompt = null;
+
+        // PWA setup (manifest + icon + service worker)
+        function setupPwa() {
+            const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#10b981"/><text x="96" y="118" text-anchor="middle" font-size="76" font-weight="900" fill="#030712" font-family="sans-serif">IP</text></svg>`;
+            const iconDataUrl = 'data:image/svg+xml,' + encodeURIComponent(iconSvg);
+
+            const manifestObj = {
+                name: 'IronPulse Gym Tracker',
+                short_name: 'IronPulse',
+                start_url: '.',
+                scope: '.',
+                display: 'standalone',
+                background_color: '#0b0f17',
+                theme_color: '#0b0f17',
+                icons: [
+                    { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' }
+                ]
+            };
+
+            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+            const manifestUrl = URL.createObjectURL(manifestBlob);
+            const manifestLink = document.getElementById('pwa-manifest-link');
+            if (manifestLink) manifestLink.href = manifestUrl;
+
+            const installBtn = document.getElementById('pwa-install-btn');
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                if (installBtn) installBtn.classList.remove('hidden');
+            });
+
+            if (installBtn) {
+                installBtn.addEventListener('click', async () => {
+                    if (!deferredInstallPrompt) return;
+                    deferredInstallPrompt.prompt();
+                    await deferredInstallPrompt.userChoice;
+                    deferredInstallPrompt = null;
+                    installBtn.classList.add('hidden');
+                });
+            }
+
+            window.addEventListener('appinstalled', () => {
+                deferredInstallPrompt = null;
+                if (installBtn) installBtn.classList.add('hidden');
+                showAppBanner('IronPulse berhasil di-install ke perangkatmu!', false);
+            });
+
+            if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+                const swCode = `
+                    const CACHE_NAME = 'ironpulse-v1';
+                    self.addEventListener('install', (event) => {
+                        self.skipWaiting();
+                    });
+                    self.addEventListener('activate', (event) => {
+                        event.waitUntil(
+                            caches.keys().then((keys) =>
+                                Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+                            )
+                        );
+                        self.clients.claim();
+                    });
+                    self.addEventListener('fetch', (event) => {
+                        if (event.request.method !== 'GET') return;
+                        const url = new URL(event.request.url);
+                        if (url.origin !== self.location.origin) return;
+                        event.respondWith(
+                            fetch(event.request).catch(() => caches.match(event.request))
+                        );
+                    });
+                `;
+                const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(swBlob);
+                navigator.serviceWorker.register(swUrl).catch(() => {});
+            }
+        }
+        setupPwa();
 
         // Cardio elements
         const cActivity = document.getElementById('cardio-activity');
@@ -718,6 +865,8 @@
                     panel.classList.add('hidden');
                 });
                 document.getElementById(`tab-${target}`).classList.remove('hidden');
+
+                renderCharts();
             });
         });
 
@@ -753,6 +902,145 @@
             renderCardio();
             renderMetrics();
             renderRoutines();
+            renderCharts();
+        }
+
+        function renderCharts() {
+            if (typeof Chart === 'undefined') return;
+
+            const commonOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: {
+                        labels: { color: '#cbd5e1', font: { size: 11 } }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#94a3b8', font: { size: 11 } },
+                        grid: { color: 'rgba(148, 163, 184, 0.08)' }
+                    },
+                    y: {
+                        ticks: { color: '#94a3b8', font: { size: 11 } },
+                        grid: { color: 'rgba(148, 163, 184, 0.1)' }
+                    }
+                }
+            };
+
+            // 1. Workout Volume Chart (grouped by date ascending)
+            const volumeByDate = {};
+            workoutsCache.forEach((w) => {
+                const vol = Number(w.sets || 0) * Number(w.reps || 0) * Number(w.weight || 0);
+                volumeByDate[w.date] = (volumeByDate[w.date] || 0) + vol;
+            });
+            const wDates = Object.keys(volumeByDate).sort();
+            const wValues = wDates.map((d) => Number(volumeByDate[d].toFixed(1)));
+
+            const wCtx = document.getElementById('workout-chart')?.getContext('2d');
+            if (wCtx) {
+                if (workoutChartInstance) workoutChartInstance.destroy();
+                workoutChartInstance = new Chart(wCtx, {
+                    type: 'line',
+                    data: {
+                        labels: wDates,
+                        datasets: [{
+                            label: 'Volume Latihan (kg)',
+                            data: wValues,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.16)',
+                            fill: true,
+                            tension: 0.3,
+                            pointRadius: 3
+                        }]
+                    },
+                    options: commonOptions
+                });
+            }
+
+            // 2. Cardio Chart (distance km + calories kcal)
+            const cardioByDate = {};
+            cardioCache.forEach((c) => {
+                if (!cardioByDate[c.date]) cardioByDate[c.date] = { km: 0, kcal: 0 };
+                cardioByDate[c.date].km += Number(c.distance_km || 0);
+                cardioByDate[c.date].kcal += Number(c.calories || 0);
+            });
+            const cDates = Object.keys(cardioByDate).sort();
+            const cKm = cDates.map((d) => Number(cardioByDate[d].km.toFixed(2)));
+            const cKcal = cDates.map((d) => Math.round(cardioByDate[d].kcal));
+
+            const cCtx = document.getElementById('cardio-chart')?.getContext('2d');
+            if (cCtx) {
+                if (cardioChartInstance) cardioChartInstance.destroy();
+                cardioChartInstance = new Chart(cCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: cDates,
+                        datasets: [
+                            {
+                                label: 'Jarak (km)',
+                                data: cKm,
+                                backgroundColor: 'rgba(56, 189, 248, 0.75)',
+                                borderRadius: 4,
+                                yAxisID: 'y'
+                            },
+                            {
+                                label: 'Kalori (kcal)',
+                                data: cKcal,
+                                type: 'line',
+                                borderColor: '#f59e0b',
+                                backgroundColor: 'rgba(245, 158, 11, 0.2)',
+                                tension: 0.3,
+                                pointRadius: 3,
+                                yAxisID: 'y1'
+                            }
+                        ]
+                    },
+                    options: {
+                        ...commonOptions,
+                        scales: {
+                            x: commonOptions.scales.x,
+                            y: {
+                                position: 'left',
+                                ticks: { color: '#38bdf8', font: { size: 11 } },
+                                grid: { color: 'rgba(148, 163, 184, 0.1)' }
+                            },
+                            y1: {
+                                position: 'right',
+                                ticks: { color: '#fbbf24', font: { size: 11 } },
+                                grid: { drawOnChartArea: false }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 3. Body Weight Trend Chart
+            const sortedMetrics = [...metricsCache].sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+            const mDates = sortedMetrics.map((m) => m.date);
+            const mWeights = sortedMetrics.map((m) => Number(m.weight));
+
+            const mCtx = document.getElementById('metrics-chart')?.getContext('2d');
+            if (mCtx) {
+                if (metricsChartInstance) metricsChartInstance.destroy();
+                metricsChartInstance = new Chart(mCtx, {
+                    type: 'line',
+                    data: {
+                        labels: mDates,
+                        datasets: [{
+                            label: 'Berat Badan (kg)',
+                            data: mWeights,
+                            borderColor: '#fbbf24',
+                            backgroundColor: 'rgba(251, 191, 36, 0.15)',
+                            fill: true,
+                            tension: 0.3,
+                            pointRadius: 3
+                        }]
+                    },
+                    options: commonOptions
+                });
+            }
         }
 
         function updateStats() {
