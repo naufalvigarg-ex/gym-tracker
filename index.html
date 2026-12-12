@@ -279,7 +279,7 @@
                             </div>
                             <div>
                                 <label class="block text-xs text-gray-400 mb-1">Speed (km/h)</label>
-                                <input type="number" id="cardio-speed" min="0" step="0.1" placeholder="Auto" class="input-dark">
+                                <input type="number" id="cardio-speed" min="0" step="0.01" placeholder="Auto" class="input-dark">
                             </div>
                         </div>
 
@@ -366,6 +366,26 @@
                             <input type="number" id="metric-weight" step="0.1" min="20" max="300" placeholder="Contoh: 65.5" class="input-dark" required>
                         </div>
                         <div>
+                            <label class="block text-xs text-gray-400 mb-1">Level Aktivitas</label>
+                            <select id="metric-activity" class="input-dark">
+                                <option value="sedentary">Jarang Olahraga (x1.2)</option>
+                                <option value="light">Ringan 1-3x/mgg (x1.375)</option>
+                                <option value="moderate" selected>Rutin 3-5x/mgg (x1.55)</option>
+                                <option value="active">Sangat Aktif 6-7x/mgg (x1.725)</option>
+                            </select>
+                        </div>
+
+                        <div class="rounded-lg bg-[#161d2b] border border-[#283349] p-3 space-y-1">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-gray-400">Estimasi Maintenance</span>
+                                <span id="metric-calorie-preview" class="font-bold text-amber-400">- kcal/hari</span>
+                            </div>
+                            <p id="metric-goal-hint" class="text-[11px] text-gray-400">
+                                Cut: - kcal • Bulk: - kcal
+                            </p>
+                        </div>
+
+                        <div>
                             <label class="block text-xs text-gray-400 mb-1">Catatan (Opsional)</label>
                             <input type="text" id="metric-notes" placeholder="Timbang pagi setelah bangun tidur" class="input-dark">
                         </div>
@@ -379,20 +399,21 @@
                 </div>
 
                 <div class="lg:col-span-8 card-dark p-5">
-                    <h2 class="text-base font-bold text-white mb-4">Riwayat Berat Badan</h2>
+                    <h2 class="text-base font-bold text-white mb-4">Riwayat Berat Badan & Kalori</h2>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse text-sm">
                             <thead>
                                 <tr class="border-b border-[#1e2738] text-[11px] uppercase tracking-wider text-gray-400">
                                     <th class="py-2.5 pr-3">Tanggal</th>
                                     <th class="py-2.5 px-3">Berat</th>
+                                    <th class="py-2.5 px-3">Kalori / Hari</th>
                                     <th class="py-2.5 px-3">Catatan</th>
                                     <th class="py-2.5 pl-3 text-right">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="metric-tbody" class="divide-y divide-[#182030]">
                                 <tr>
-                                    <td colspan="4" class="py-6 text-center text-gray-500">Belum ada catatan berat badan.</td>
+                                    <td colspan="5" class="py-6 text-center text-gray-500">Belum ada catatan berat badan.</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -438,11 +459,18 @@
         let routinesCache = [];
         let calorieManuallyEdited = false;
 
+        // Cardio elements
         const cActivity = document.getElementById('cardio-activity');
         const cDistance = document.getElementById('cardio-distance');
         const cDuration = document.getElementById('cardio-duration');
         const cSpeed = document.getElementById('cardio-speed');
         const cCalories = document.getElementById('cardio-calories');
+
+        // Metric elements
+        const mWeightInput = document.getElementById('metric-weight');
+        const mActivityInput = document.getElementById('metric-activity');
+        const mCaloriePreview = document.getElementById('metric-calorie-preview');
+        const mGoalHint = document.getElementById('metric-goal-hint');
 
         function getReferenceBodyWeightKg() {
             if (metricsCache.length > 0 && Number(metricsCache[0].weight) > 0) {
@@ -512,10 +540,40 @@
             syncCardioCalculations(true);
         });
 
+        function getActivityMultiplier(level) {
+            switch (level) {
+                case 'sedentary': return 1.2;
+                case 'light': return 1.375;
+                case 'active': return 1.725;
+                case 'moderate':
+                default: return 1.55;
+            }
+        }
+
+        function estimateDailyCalories(weightKg, activityLevel = 'moderate') {
+            const kg = Number(weightKg) || 0;
+            if (kg <= 0) return 0;
+            return Math.round((kg * 22) * getActivityMultiplier(activityLevel));
+        }
+
+        function updateMetricCaloriePreview() {
+            const kg = parseFloat(mWeightInput.value);
+            const kcal = estimateDailyCalories(kg, mActivityInput.value);
+            if (kcal > 0) {
+                mCaloriePreview.textContent = `${kcal.toLocaleString('id-ID')} kcal/hari`;
+                mGoalHint.textContent = `Cut: ${Math.max(1200, kcal - 400).toLocaleString('id-ID')} kcal • Bulk: ${(kcal + 300).toLocaleString('id-ID')} kcal`;
+            } else {
+                mCaloriePreview.textContent = '- kcal/hari';
+                mGoalHint.textContent = 'Cut: - kcal • Bulk: - kcal';
+            }
+        }
+
+        mWeightInput.addEventListener('input', updateMetricCaloriePreview);
+        mActivityInput.addEventListener('change', updateMetricCaloriePreview);
+
         function setTodayDates() {
             const today = new Date().toISOString().split('T')[0];
-            const ids = ['workout-date', 'cardio-date', 'metric-date'];
-            ids.forEach((id) => {
+            ['workout-date', 'cardio-date', 'metric-date'].forEach((id) => {
                 const el = document.getElementById(id);
                 if (el && !el.value) el.value = today;
             });
@@ -714,7 +772,7 @@
 
             document.getElementById('stat-sessions').textContent = sessionDates.size;
             document.getElementById('stat-volume').textContent = `${totalVolume.toLocaleString('id-ID')} kg`;
-            document.getElementById('stat-cardio').textContent = `${Number(totalCardioKm.toFixed(1)).toLocaleString('id-ID')} km • ${totalCalories.toLocaleString('id-ID')} kcal`;
+            document.getElementById('stat-cardio').textContent = `${Number(totalCardioKm.toFixed(2)).toLocaleString('id-ID')} km • ${totalCalories.toLocaleString('id-ID')} kcal`;
             document.getElementById('stat-sets').textContent = totalSets.toLocaleString('id-ID');
             document.getElementById('stat-weight').textContent = latestWeight;
         }
@@ -843,7 +901,7 @@
             const mins = Math.max(1, Math.round(Number(cDuration.value) || 0));
             const speed = cSpeed.value
                 ? Number(cSpeed.value)
-                : (dist > 0 ? Number(((dist / mins) * 60).toFixed(1)) : 0);
+                : (dist > 0 ? Number(((dist / mins) * 60).toFixed(2)) : 0);
 
             let calories = Number(cCalories.value);
             if (!cCalories.value.trim() || Number.isNaN(calories)) {
@@ -885,30 +943,43 @@
         function renderMetrics() {
             const tbody = document.getElementById('metric-tbody');
             if (metricsCache.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-gray-500">Belum ada catatan berat badan.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-gray-500">Belum ada catatan berat badan.</td></tr>`;
                 return;
             }
 
-            tbody.innerHTML = metricsCache.map((m) => `
-                <tr class="hover:bg-white/[0.02]">
-                    <td class="py-2.5 pr-3 whitespace-nowrap text-gray-300">${m.date}</td>
-                    <td class="py-2.5 px-3 whitespace-nowrap font-bold text-amber-400">${m.weight} kg</td>
-                    <td class="py-2.5 px-3 text-gray-400">${escapeHtml(m.notes || '-')}</td>
-                    <td class="py-2.5 pl-3 text-right whitespace-nowrap">
-                        <button type="button" onclick="deleteRow('body_metrics', ${m.id})" class="text-xs text-red-400 hover:text-red-300 cursor-pointer">Hapus</button>
-                    </td>
-                </tr>
-            `).join('');
+            tbody.innerHTML = metricsCache.map((m) => {
+                const kcal = Number(m.daily_calories) > 0
+                    ? Number(m.daily_calories)
+                    : estimateDailyCalories(m.weight, m.activity_level || 'moderate');
+
+                return `
+                    <tr class="hover:bg-white/[0.02]">
+                        <td class="py-2.5 pr-3 whitespace-nowrap text-gray-300">${m.date}</td>
+                        <td class="py-2.5 px-3 whitespace-nowrap font-bold text-amber-400">${m.weight} kg</td>
+                        <td class="py-2.5 px-3 whitespace-nowrap font-semibold text-emerald-400">${kcal.toLocaleString('id-ID')} kcal</td>
+                        <td class="py-2.5 px-3 text-gray-400">${escapeHtml(m.notes || '-')}</td>
+                        <td class="py-2.5 pl-3 text-right whitespace-nowrap">
+                            <button type="button" onclick="deleteRow('body_metrics', ${m.id})" class="text-xs text-red-400 hover:text-red-300 cursor-pointer">Hapus</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
         }
 
         document.getElementById('metric-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!currentUser) return;
 
+            const weightVal = Number(mWeightInput.value);
+            const activityVal = mActivityInput.value;
+            const dailyCaloriesVal = estimateDailyCalories(weightVal, activityVal);
+
             const payload = {
                 user_id: currentUser.id,
                 date: document.getElementById('metric-date').value,
-                weight: Number(document.getElementById('metric-weight').value),
+                weight: weightVal,
+                activity_level: activityVal,
+                daily_calories: dailyCaloriesVal,
                 notes: document.getElementById('metric-notes').value.trim()
             };
 
@@ -918,9 +989,10 @@
                 return;
             }
 
-            document.getElementById('metric-weight').value = '';
+            mWeightInput.value = '';
             document.getElementById('metric-notes').value = '';
-            showAppBanner('Berat badan tersimpan!', false);
+            updateMetricCaloriePreview();
+            showAppBanner(`Berat badan tersimpan (${dailyCaloriesVal.toLocaleString('id-ID')} kcal/hari)!`, false);
             await loadData();
         });
 
