@@ -298,12 +298,17 @@
     btn.innerText = 'Memproses...';
 
     if (isRegisterMode) {
-        const { data, error } = await db.auth.signUp({ email, password });
-        if (error) {
-            showAuthAlert(error.message);
-        } else {
-            showAuthAlert(`Akun "${rawUsername}" berhasil dibuat! Silakan masuk.`, false);
-            if (data.session) checkUserSession();
+            const { data, error } = await db.auth.signUp({ email, password });
+            if (error) {
+                if (error.message.toLowerCase().includes('already registered')) {
+                    showAuthAlert('Username ini sudah dipakai. Coba gunakan username lain!');
+                } else {
+                    showAuthAlert(error.message);
+                }
+            } else {
+                showAuthAlert(`Akun "${rawUsername}" berhasil dibuat! Silakan masuk.`, false);
+                if (data.session) checkUserSession();
+            }
         }
     } else {
         const { error } = await db.auth.signInWithPassword({ email, password });
